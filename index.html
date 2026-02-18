@@ -86,6 +86,30 @@
     font-style: italic;
   }
 
+  /* ── BOTONES DE EXPORTACIÓN ── */
+  .export-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    background: white;
+    color: #b71234;
+    border: 1.5px solid #b71234;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .export-btn:hover {
+    background: #b71234;
+    color: white;
+  }
+  .export-btn svg {
+    flex-shrink: 0;
+  }
+
   /* ── CONTENIDO ── */
   .main {
     max-width: 1100px;
@@ -270,6 +294,20 @@
       </select>
     </div>
     <div class="controls-info" id="controls-info"></div>
+    <div style="margin-left: auto; display: flex; gap: 8px;">
+      <button class="export-btn" id="btn-excel" title="Descargar en Excel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        Excel
+      </button>
+      <button class="export-btn" id="btn-csv" title="Descargar en CSV">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        CSV
+      </button>
+    </div>
   </div>
 </div>
 
@@ -284,6 +322,7 @@
   <a href="https://www.ucm.es/portaldetransparencia/grado-ejecucion-presupuestaria" target="_blank" rel="noopener">Portal de Transparencia — UCM</a>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════════
 //  BASE DE DATOS — Modificaciones de Crédito
@@ -1405,6 +1444,139 @@ selYear.addEventListener('change', () => {
   render();
 });
 selTri.addEventListener('change', render);
+
+// ══════════════════════════════════════════════════════════════
+//  EXPORTACIÓN A EXCEL Y CSV
+// ══════════════════════════════════════════════════════════════
+
+function buildExportData() {
+  const y = parseInt(selYear.value);
+  const tri = selTri.value;
+  const bloque = DB[y] && DB[y][tri];
+  
+  if (!bloque) return null;
+
+  const rows = [];
+  
+  // Añadir cada mes como sección
+  bloque.meses.forEach(mes => {
+    const d = bloque.datos[mes];
+    const capsOrder = ['I','II','III','IV','VI','VII','VIII','IX'];
+    
+    // Encabezado del mes
+    rows.push([`MODIFICACIONES DE CRÉDITO A ${mes.toUpperCase()}`]);
+    rows.push([]);
+    
+    // Encabezados de columna
+    rows.push([
+      'Aplicación Presupuestaria',
+      'Descripción',
+      'Transferencias de crédito - Positivas',
+      'Transferencias de crédito - Negativas',
+      'Incorporaciones de remanente',
+      'Créditos generados por ingresos',
+      'Total modificaciones'
+    ]);
+    
+    // Filas de capítulos
+    capsOrder.forEach(cap => {
+      const r = d.caps[cap];
+      rows.push([
+        cap,
+        CAPS[cap],
+        r[0],
+        r[1],
+        r[2],
+        r[3],
+        r[4]
+      ]);
+    });
+    
+    // Subtotales
+    const s = d.sub;
+    rows.push([]);
+    rows.push(['', 'TOTAL OPERACIONES CORRIENTES', s.corriente[0], s.corriente[1], s.corriente[2], s.corriente[3], s.corriente[4]]);
+    rows.push(['', 'TOTAL OPERACIONES DE CAPITAL', s.capital[0], s.capital[1], s.capital[2], s.capital[3], s.capital[4]]);
+    rows.push([]);
+    rows.push(['', 'TOTAL OPERACIONES NO FINANCIERAS', s.no_fin[0], s.no_fin[1], s.no_fin[2], s.no_fin[3], s.no_fin[4]]);
+    rows.push(['', 'TOTAL OPERACIONES FINANCIERAS', s.financiero[0], s.financiero[1], s.financiero[2], s.financiero[3], s.financiero[4]]);
+    rows.push([]);
+    rows.push(['', 'TOTAL', s.total[0], s.total[1], s.total[2], s.total[3], s.total[4]]);
+    rows.push([]);
+    rows.push([]);
+  });
+  
+  return rows;
+}
+
+function exportToExcel() {
+  const y = parseInt(selYear.value);
+  const tri = selTri.value;
+  const data = buildExportData();
+  
+  if (!data) {
+    alert('No hay datos disponibles para exportar');
+    return;
+  }
+  
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, `${tri} ${y}`);
+  
+  // Formato de números
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let R = range.s.r; R <= range.e.r; ++R) {
+    for (let C = 2; C <= 6; ++C) {
+      const addr = XLSX.utils.encode_cell({r: R, c: C});
+      if (ws[addr] && typeof ws[addr].v === 'number') {
+        ws[addr].z = '#,##0.00';
+      }
+    }
+  }
+  
+  XLSX.writeFile(wb, `modificaciones-credito-ucm-${y}-${tri}.xlsx`);
+}
+
+function exportToCSV() {
+  const y = parseInt(selYear.value);
+  const tri = selTri.value;
+  const data = buildExportData();
+  
+  if (!data) {
+    alert('No hay datos disponibles para exportar');
+    return;
+  }
+  
+  // Formatear números en español
+  const formatted = data.map(row => 
+    row.map(cell => {
+      if (typeof cell === 'number') {
+        return cell.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return cell;
+    })
+  );
+  
+  const csv = formatted.map(row => 
+    row.map(cell => {
+      const str = String(cell || '');
+      // Escapar comillas y envolver en comillas si contiene coma, punto y coma o salto de línea
+      if (str.includes(',') || str.includes(';') || str.includes('\n') || str.includes('"')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }).join(';')
+  ).join('\n');
+  
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `modificaciones-credito-ucm-${y}-${tri}.csv`;
+  link.click();
+}
+
+document.getElementById('btn-excel').addEventListener('click', exportToExcel);
+document.getElementById('btn-csv').addEventListener('click', exportToCSV);
 
 render();
 </script>
