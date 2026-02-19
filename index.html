@@ -4,81 +4,85 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Modificaciones de Crédito — UCM</title>
-<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: #f5f5f5;
-    color: #222;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8e8e8 100%);
+    padding: 20px;
     min-height: 100vh;
+  }
+
+  .container {
+    max-width: 100%;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    overflow: hidden;
   }
 
   /* ── CABECERA ── */
   .header {
-    background: #b71234;
+    background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%);
     color: white;
-    padding: 0;
+    padding: 16px 30px;
   }
-  .header-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 18px 24px 14px;
-    display: flex;
-    align-items: center;
-    gap: 18px;
+  .header h1 {
+    font-size: 22px;
+    font-weight: 400;
+    margin: 0;
   }
-  .header-logo {
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: -1px;
-    color: white;
-    text-decoration: none;
-    flex-shrink: 0;
-  }
-  .header-logo span { opacity: 0.65; font-weight: 300; }
-  .header-sep { width: 1px; height: 36px; background: rgba(255,255,255,0.3); flex-shrink: 0; }
-  .header-title { font-size: 15px; line-height: 1.35; opacity: 0.92; }
-  .header-title strong { display: block; font-size: 17px; font-weight: 600; }
 
-  /* ── CONTROLES ── */
+  /* ── BARRA DE CONTROLES Y DESCARGA ── */
   .controls-bar {
+    padding: 14px 30px;
     background: white;
-    border-bottom: 2px solid #b71234;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-  .controls-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 12px 24px;
+    border-bottom: 2px solid #e9ecef;
     display: flex;
-    gap: 16px;
     align-items: center;
+    gap: 12px;
     flex-wrap: wrap;
   }
-  .control-item { display: flex; flex-direction: column; gap: 3px; }
-  .control-item label { font-size: 11px; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .control-item label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
   .control-item select {
-    border: 1.5px solid #dee2e6;
-    border-radius: 6px;
-    padding: 6px 28px 6px 10px;
-    font-size: 14px;
+    border: 2px solid #dee2e6;
+    border-radius: 7px;
+    padding: 9px 32px 9px 12px;
+    font-size: 13px;
     font-family: inherit;
+    font-weight: 600;
     background: white;
-    color: #222;
+    color: #2f2f2f;
     cursor: pointer;
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23495057' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 10px center;
     min-width: 160px;
-    transition: border-color .15s;
+    transition: all 0.3s;
   }
-  .control-item select:focus { outline: none; border-color: #b71234; }
+  .control-item select:hover {
+    border-color: #b71234;
+    background-color: #fff5f7;
+  }
+  .control-item select:focus {
+    outline: none;
+    border-color: #b71234;
+  }
   .controls-info {
     margin-left: auto;
     font-size: 12px;
@@ -90,31 +94,36 @@
   .export-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    font-size: 13px;
+    gap: 7px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 7px;
     font-weight: 600;
-    font-family: inherit;
-    background: white;
-    color: #b71234;
-    border: 1.5px solid #b71234;
-    border-radius: 6px;
+    font-size: 13px;
     cursor: pointer;
-    transition: all .15s;
-  }
-  .export-btn:hover {
-    background: #b71234;
+    transition: all 0.3s;
+    font-family: inherit;
     color: white;
   }
+  .export-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .export-btn.xlsx {
+    background: #1D6F42;
+  }
+  .export-btn.csv {
+    background: #217346;
+  }
   .export-btn svg {
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
   }
 
   /* ── CONTENIDO ── */
   .main {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 28px 24px 60px;
+    padding: 28px 30px 60px;
   }
 
   /* ── CABECERA DE SECCIÓN ── */
@@ -136,13 +145,13 @@
   .mes-block {
     background: white;
     border-radius: 10px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     margin-bottom: 28px;
     overflow: hidden;
-    border: 1px solid #e9ecef;
+    border: 1px solid #dee2e6;
   }
   .mes-title {
-    background: #7a0e29;
+    background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%);
     color: white;
     padding: 10px 20px;
     font-size: 13px;
@@ -152,23 +161,24 @@
   }
 
   /* ── TABLA ── */
-  .tabla-wrap { overflow-x: auto; }
+  .tabla-wrap { overflow-x: auto; border: 1px solid #dee2e6; border-radius: 8px; }
   table {
     width: 100%;
     border-collapse: collapse;
+    background: white;
     font-size: 13px;
   }
-  thead tr {
-    background: #b71234;
+  thead {
+    background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%);
     color: white;
   }
   thead th {
     padding: 10px 12px;
     text-align: left;
     font-weight: 600;
-    white-space: nowrap;
-    font-size: 12px;
-    letter-spacing: 0.2px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
   }
   thead th.num { text-align: right; }
 
@@ -180,8 +190,10 @@
     font-weight: 500;
   }
 
-  tbody tr { border-bottom: 1px solid #f0f0f0; }
-  tbody tr:hover { background: #fff9fa; }
+  tbody tr { border-bottom: 1px solid #e9ecef; }
+  tbody tr:hover { background: #f8f9fa; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  tbody tr:nth-child(even):hover { background: #f0f0f0; }
   td {
     padding: 9px 12px;
     vertical-align: middle;
@@ -192,38 +204,39 @@
     width: 36px;
     font-size: 13px;
   }
-  td.desc { color: #333; }
+  td.desc { color: #2f2f2f; }
   td.num {
     text-align: right;
     font-variant-numeric: tabular-nums;
-    font-family: 'Segoe UI', monospace;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     white-space: nowrap;
+    font-weight: 600;
   }
   td.neg { color: #c0392b; }
   td.zero { color: #adb5bd; }
 
   /* Filas de subtotal */
   tr.subtotal td {
-    background: #f8f0f2;
+    background: #f0f0f0;
     font-weight: 700;
     font-size: 12px;
-    color: #6b1229;
-    border-top: 1px solid #e0c4cc;
-    border-bottom: 1px solid #e0c4cc;
+    color: #2f2f2f;
+    border-top: 1px solid #dee2e6;
+    border-bottom: 1px solid #dee2e6;
     padding: 8px 12px;
   }
-  tr.subtotal td.cap { color: #6b1229; }
+  tr.subtotal td.cap { color: #2f2f2f; }
 
   /* Fila separadora entre bloques */
   tr.sep-row td { padding: 2px; background: #fafafa; border: none; }
 
   /* Fila de TOTAL general */
   tr.total-row td {
-    background: #b71234;
+    background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%);
     color: white;
     font-weight: 700;
     font-size: 13px;
-    border-top: 2px solid #7a0e29;
+    border-top: 2px solid #8b0d27;
     padding: 10px 12px;
   }
   tr.total-row td.neg { color: #ffcdd2; }
@@ -232,28 +245,36 @@
   .no-data {
     text-align: center;
     padding: 48px 24px;
-    color: #868e96;
+    color: #6c757d;
     font-size: 15px;
     font-style: italic;
     background: white;
     border-radius: 10px;
-    border: 1px solid #e9ecef;
+    border: 1px solid #dee2e6;
   }
 
   /* ── FOOTER ── */
   .footer {
-    background: #222;
-    color: rgba(255,255,255,0.55);
+    padding: 20px 30px;
+    background: #e9ecef;
+    color: #2f2f2f;
     text-align: center;
-    padding: 18px;
-    font-size: 12px;
-    margin-top: 40px;
+    font-size: 14px;
   }
-  .footer a { color: rgba(255,255,255,0.75); text-decoration: none; }
-  .footer a:hover { color: white; }
+  .footer a {
+    color: #b71234;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .footer a:hover {
+    text-decoration: underline;
+  }
 
-  @media (max-width: 680px) {
-    .header-sep, .header-title { display: none; }
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    .header { padding: 15px 20px; }
+    .controls-bar { padding: 12px 20px; }
+    .main { padding: 20px 15px 40px; }
     .controls-info { display: none; }
     table { font-size: 11.5px; }
     td, th { padding: 7px 8px; }
@@ -261,53 +282,50 @@
 </style>
 </head>
 <body>
+<div class="container">
 
-<header class="header">
-  <div class="header-inner">
-    <a class="header-logo" href="https://www.ucm.es/portaldetransparencia" target="_blank"><span>UCM</span> Transparencia</a>
-    <div class="header-sep"></div>
-    <div class="header-title">
-      <strong>Modificaciones de Crédito</strong>
-      Portal de Transparencia · Universidad Complutense de Madrid
-    </div>
-  </div>
-</header>
+<div class="header">
+  <h1> Modificaciones de Crédito — Portal de Transparencia UCM</h1>
+</div>
 
 <div class="controls-bar">
-  <div class="controls-inner">
-    <div class="control-item">
-      <label for="year-select">Año</label>
-      <select id="year-select">
-        <option value="2025" selected>2025</option>
-        <option value="2024">2024</option>
-        <option value="2023">2023</option>
-        <option value="2022">2022</option>
-      </select>
-    </div>
-    <div class="control-item">
-      <label for="tri-select">Trimestre</label>
-      <select id="tri-select">
-        <option value="1T">1.er Trimestre</option>
-        <option value="2T">2.º Trimestre</option>
-        <option value="3T" selected>3.er Trimestre</option>
-        <option value="4T">4.º Trimestre</option>
-      </select>
-    </div>
-    <div class="controls-info" id="controls-info"></div>
-    <div style="margin-left: auto; display: flex; gap: 8px;">
-      <button class="export-btn" id="btn-excel" title="Descargar en Excel">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-        </svg>
-        Excel
-      </button>
-      <button class="export-btn" id="btn-csv" title="Descargar en CSV">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-        </svg>
-        CSV
-      </button>
-    </div>
+  <div class="control-item">
+    <label for="year-select">Año</label>
+    <select id="year-select">
+      <option value="2025" selected>2025</option>
+      <option value="2024">2024</option>
+      <option value="2023">2023</option>
+      <option value="2022">2022</option>
+    </select>
+  </div>
+  <div class="control-item">
+    <label for="tri-select">Trimestre</label>
+    <select id="tri-select">
+      <option value="1T">1.er Trimestre</option>
+      <option value="2T">2.º Trimestre</option>
+      <option value="3T" selected>3.er Trimestre</option>
+      <option value="4T">4.º Trimestre</option>
+    </select>
+  </div>
+  <div class="controls-info" id="controls-info"></div>
+  <div style="display: flex; gap: 8px;">
+    <button class="export-btn xlsx" id="btn-excel" title="Descargar en Excel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      Excel (.xlsx)
+    </button>
+    <button class="export-btn csv" id="btn-csv" title="Descargar en CSV">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      CSV
+    </button>
   </div>
 </div>
 
@@ -315,12 +333,11 @@
   <!-- Renderizado dinámico -->
 </main>
 
-<footer class="footer">
-  Datos facilitados por la
-  <a href="https://www.ucm.es/directorio/?eid=962" target="_blank" rel="noopener">Vicegerencia Económica</a>
-  ·
-  <a href="https://www.ucm.es/portaldetransparencia/grado-ejecucion-presupuestaria" target="_blank" rel="noopener">Portal de Transparencia — UCM</a>
-</footer>
+<div class="footer">
+  Datos facilitados por la <a href="https://www.ucm.es/directorio/?eid=962" target="_blank" rel="noopener">Vicegerencia Económica</a> · Portal de Transparencia · <a href="https://www.ucm.es/portaldetransparencia/grado-ejecucion-presupuestaria" target="_blank" rel="noopener">Universidad Complutense de Madrid</a>
+</div>
+
+</div><!-- /container -->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -1519,13 +1536,23 @@ function exportToExcel() {
     return;
   }
   
-  const ws = XLSX.utils.aoa_to_sheet(data);
+  // Añadir metadatos al inicio
+  const metadata = [
+    [`Universidad Complutense de Madrid — Modificaciones de Crédito ${tri} ${y}`],
+    ['Datos facilitados por la Vicegerencia Económica'],
+    ['Fuente: Portal de Transparencia UCM'],
+    []
+  ];
+  
+  const allRows = [...metadata, ...data];
+  
+  const ws = XLSX.utils.aoa_to_sheet(allRows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, `${tri} ${y}`);
   
-  // Formato de números
+  // Formato de números (empezando desde fila 4 por los metadatos)
   const range = XLSX.utils.decode_range(ws['!ref']);
-  for (let R = range.s.r; R <= range.e.r; ++R) {
+  for (let R = 4; R <= range.e.r; ++R) {
     for (let C = 2; C <= 6; ++C) {
       const addr = XLSX.utils.encode_cell({r: R, c: C});
       if (ws[addr] && typeof ws[addr].v === 'number') {
@@ -1534,7 +1561,25 @@ function exportToExcel() {
     }
   }
   
-  XLSX.writeFile(wb, `modificaciones-credito-ucm-${y}-${tri}.xlsx`);
+  // Merge cells para los metadatos
+  ws['!merges'] = [
+    {s:{r:0,c:0}, e:{r:0,c:6}},
+    {s:{r:1,c:0}, e:{r:1,c:6}},
+    {s:{r:2,c:0}, e:{r:2,c:6}}
+  ];
+  
+  // Ancho de columnas
+  ws['!cols'] = [
+    {wch: 8},   // Cap
+    {wch: 38},  // Descripción
+    {wch: 18},  // Trans positivas
+    {wch: 18},  // Trans negativas
+    {wch: 20},  // Incorporaciones
+    {wch: 20},  // Créditos generados
+    {wch: 18}   // Total
+  ];
+  
+  XLSX.writeFile(wb, `UCM_Modificaciones_Credito_${y}_${tri}.xlsx`);
 }
 
 function exportToCSV() {
@@ -1547,6 +1592,15 @@ function exportToCSV() {
     return;
   }
   
+  // Añadir metadatos al inicio
+  const metadata = [
+    ['sep=;'],
+    [`Universidad Complutense de Madrid — Modificaciones de Crédito ${tri} ${y}`],
+    ['Datos facilitados por la Vicegerencia Económica'],
+    ['Fuente: Portal de Transparencia UCM'],
+    ['']
+  ];
+  
   // Formatear números en español
   const formatted = data.map(row => 
     row.map(cell => {
@@ -1557,7 +1611,9 @@ function exportToCSV() {
     })
   );
   
-  const csv = formatted.map(row => 
+  const allRows = [...metadata, ...formatted];
+  
+  const csv = allRows.map(row => 
     row.map(cell => {
       const str = String(cell || '');
       // Escapar comillas y envolver en comillas si contiene coma, punto y coma o salto de línea
@@ -1566,12 +1622,12 @@ function exportToCSV() {
       }
       return str;
     }).join(';')
-  ).join('\n');
+  ).join('\r\n');
   
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `modificaciones-credito-ucm-${y}-${tri}.csv`;
+  link.download = `UCM_Modificaciones_Credito_${y}_${tri}.csv`;
   link.click();
 }
 
