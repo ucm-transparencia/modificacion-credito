@@ -24,7 +24,6 @@
     overflow: hidden;
   }
 
-  /* ── CABECERA ── */
   .header {
     background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%);
     color: white;
@@ -36,7 +35,6 @@
     margin: 0;
   }
 
-  /* ── BARRA DE CONTROLES Y DESCARGA ── */
   .controls-bar {
     padding: 14px 30px;
     background: white;
@@ -75,14 +73,8 @@
     min-width: 160px;
     transition: all 0.3s;
   }
-  .control-item select:hover {
-    border-color: #b71234;
-    background-color: #fff5f7;
-  }
-  .control-item select:focus {
-    outline: none;
-    border-color: #b71234;
-  }
+  .control-item select:hover { border-color: #b71234; background-color: #fff5f7; }
+  .control-item select:focus { outline: none; border-color: #b71234; }
   .controls-info {
     margin-left: auto;
     font-size: 12px;
@@ -90,7 +82,6 @@
     font-style: italic;
   }
 
-  /* ── BOTONES DE EXPORTACIÓN ── */
   .export-btn {
     display: inline-flex;
     align-items: center;
@@ -105,43 +96,17 @@
     font-family: inherit;
     color: white;
   }
-  .export-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-  }
-  .export-btn.xlsx {
-    background: #1D6F42;
-  }
-  .export-btn.csv {
-    background: #217346;
-  }
-  .export-btn svg {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-  }
+  .export-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .export-btn.xlsx { background: #1D6F42; }
+  .export-btn.csv  { background: #217346; }
+  .export-btn svg  { width: 16px; height: 16px; flex-shrink: 0; }
 
-  /* ── CONTENIDO ── */
-  .main {
-    padding: 28px 30px 60px;
-  }
+  .main { padding: 28px 30px 60px; }
 
-  /* ── CABECERA DE SECCIÓN ── */
-  .section-header {
-    margin-bottom: 24px;
-  }
-  .section-header h2 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #b71234;
-    margin-bottom: 4px;
-  }
-  .section-header p {
-    font-size: 13px;
-    color: #6c757d;
-  }
+  .section-header { margin-bottom: 24px; }
+  .section-header h2 { font-size: 20px; font-weight: 700; color: #b71234; margin-bottom: 4px; }
+  .section-header p  { font-size: 13px; color: #6c757d; }
 
-  /* ── BLOQUE MES ── */
   .mes-block {
     background: white;
     border-radius: 10px;
@@ -160,18 +125,9 @@
     text-transform: uppercase;
   }
 
-  /* ── TABLA ── */
   .tabla-wrap { overflow-x: auto; border: 1px solid #dee2e6; border-radius: 8px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    font-size: 13px;
-  }
-  thead {
-    background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%);
-    color: white;
-  }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: 13px; }
+  thead { background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%); color: white; }
   thead th {
     padding: 10px 12px;
     text-align: left;
@@ -181,8 +137,6 @@
     letter-spacing: 0.3px;
   }
   thead th.num { text-align: right; }
-
-  /* Subencabezado de transferencias */
   .subhead th {
     background: #c94060;
     font-size: 11px;
@@ -194,28 +148,13 @@
   tbody tr:hover { background: #f8f9fa; }
   tbody tr:nth-child(even) { background: #fafafa; }
   tbody tr:nth-child(even):hover { background: #f0f0f0; }
-  td {
-    padding: 9px 12px;
-    vertical-align: middle;
-  }
-  td.cap {
-    font-weight: 700;
-    color: #b71234;
-    width: 36px;
-    font-size: 13px;
-  }
+  td { padding: 9px 12px; vertical-align: middle; }
+  td.cap  { font-weight: 700; color: #b71234; width: 36px; font-size: 13px; }
   td.desc { color: #2f2f2f; }
-  td.num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    white-space: nowrap;
-    font-weight: 600;
-  }
-  td.neg { color: #c0392b; }
+  td.num  { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+  td.neg  { color: #c0392b; }
   td.zero { color: #adb5bd; }
 
-  /* Filas de subtotal */
   tr.subtotal td {
     background: #f0f0f0;
     font-weight: 700;
@@ -226,11 +165,7 @@
     padding: 8px 12px;
   }
   tr.subtotal td.cap { color: #2f2f2f; }
-
-  /* Fila separadora entre bloques */
   tr.sep-row td { padding: 2px; background: #fafafa; border: none; }
-
-  /* Fila de TOTAL general */
   tr.total-row td {
     background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%);
     color: white;
@@ -241,7 +176,6 @@
   }
   tr.total-row td.neg { color: #ffcdd2; }
 
-  /* ── AVISO SIN DATOS ── */
   .no-data {
     text-align: center;
     padding: 48px 24px;
@@ -253,7 +187,6 @@
     border: 1px solid #dee2e6;
   }
 
-  /* ── FOOTER ── */
   .footer {
     padding: 20px 30px;
     background: #e9ecef;
@@ -261,14 +194,8 @@
     text-align: center;
     font-size: 14px;
   }
-  .footer a {
-    color: #b71234;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .footer a:hover {
-    text-decoration: underline;
-  }
+  .footer a { color: #b71234; text-decoration: none; font-weight: 600; }
+  .footer a:hover { text-decoration: underline; }
 
   @media (max-width: 768px) {
     body { padding: 10px; }
@@ -285,14 +212,15 @@
 <div class="container">
 
 <div class="header">
-  <h1> Modificaciones de Crédito — Portal de Transparencia UCM</h1>
+  <h1>📋 Modificaciones de Crédito — Portal de Transparencia UCM</h1>
 </div>
 
 <div class="controls-bar">
   <div class="control-item">
     <label for="year-select">Año</label>
     <select id="year-select">
-      <option value="2025" selected>2025</option>
+      <option value="2026" selected>2026</option>
+      <option value="2025">2025</option>
       <option value="2024">2024</option>
       <option value="2023">2023</option>
       <option value="2022">2022</option>
@@ -301,9 +229,9 @@
   <div class="control-item">
     <label for="tri-select">Trimestre</label>
     <select id="tri-select">
-      <option value="1T">1.er Trimestre</option>
+      <option value="1T" selected>1.er Trimestre</option>
       <option value="2T">2.º Trimestre</option>
-      <option value="3T" selected>3.er Trimestre</option>
+      <option value="3T">3.er Trimestre</option>
       <option value="4T">4.º Trimestre</option>
     </select>
   </div>
@@ -329,27 +257,15 @@
   </div>
 </div>
 
-<main class="main" id="main-content">
-  <!-- Renderizado dinámico -->
-</main>
+<main class="main" id="main-content"></main>
 
 <div class="footer">
   Datos facilitados por la <a href="https://www.ucm.es/directorio/?eid=962" target="_blank" rel="noopener">Vicegerencia Económica</a> · Portal de Transparencia · <a href="https://www.ucm.es/portaldetransparencia/grado-ejecucion-presupuestaria" target="_blank" rel="noopener">Universidad Complutense de Madrid</a>
 </div>
-
-</div><!-- /container -->
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-// ══════════════════════════════════════════════════════════════
-//  BASE DE DATOS — Modificaciones de Crédito
-//  Fuente: Portal de Transparencia UCM
-//  Columnas por fila de capítulo:
-//  [transf_positivas, transf_negativas, incorp_remanente, creditos_generados, total]
-//  Filas de subtotales:
-//  [corrientes, capital, no_financieras, financieras, total]
-// ══════════════════════════════════════════════════════════════
-
 const CAPS = {
   I:   'Gastos de Personal',
   II:  'Gastos Corrientes',
@@ -361,14 +277,81 @@ const CAPS = {
   IX:  'Pasivos Financieros'
 };
 
-// Estructura de cada mes:
-// caps: { I:[pos,neg,remanente,generados,total], II:[...], ... }
-// sub:  { corriente:[pos,neg,rem,gen,tot], capital:[...], no_fin:[...], financiero:[...], total:[...] }
-
+// ══════════════════════════════════════════════════════════════
+//  BASE DE DATOS — Modificaciones de Crédito
+//  Columnas por capítulo: [pos, neg, remanente, generados, total]
+//  Subtotales:  { corriente, capital, no_fin, financiero, total }
+// ══════════════════════════════════════════════════════════════
 const DB = {
-  // ──────────────────────────────────────────────────
-  //  2025
-  // ──────────────────────────────────────────────────
+
+  // ── 2026 ──────────────────────────────────────────────────
+  2026: {
+    "1T": {
+      meses: ["Enero","Febrero","Marzo"],
+      datos: {
+        // Enero: no hay transferencias de crédito; sólo incorporaciones y créditos generados
+        "Enero": {
+          caps: {
+            I:    [0.00,       0.00,       238000.00,      0.00,      238000.00],
+            II:   [0.00,       0.00,      1141000.00,   1000.00,     1142000.00],
+            III:  [0.00,       0.00,            0.00,      0.00,           0.00],
+            IV:   [0.00,       0.00,      6796000.00,      0.00,     6796000.00],
+            VI:   [0.00,       0.00,     26992000.00,   2000.00,    26994000.00],
+            VII:  [0.00,       0.00,        44000.00,      0.00,       44000.00],
+            VIII: [0.00,       0.00,            0.00,      0.00,           0.00],
+            IX:   [0.00,       0.00,            0.00,      0.00,           0.00]
+          },
+          sub: {
+            corriente:  [0.00,  0.00,  8175000.00,   1000.00,  8176000.00],
+            capital:    [0.00,  0.00, 27036000.00,   2000.00, 27038000.00],
+            no_fin:     [0.00,  0.00, 35211000.00,   3000.00, 35214000.00],
+            financiero: [0.00,  0.00,        0.00,      0.00,        0.00],
+            total:      [0.00,  0.00, 35211000.00,   3000.00, 35214000.00]
+          }
+        },
+        "Febrero": {
+          caps: {
+            I:    [  124573.00,   -3477.21,   434500.00,      0.00,   555595.79],
+            II:   [   52481.39, -220381.39,  3207000.00,  80600.00,  3119700.00],
+            III:  [     489.91,    -489.91,        0.00,      0.00,        0.00],
+            IV:   [   61430.00,  -29030.00,  8928900.00,      0.00,  8961300.00],
+            VI:   [   14404.21,       0.00, 34962600.00,  38995.15, 35015999.36],
+            VII:  [       0.00,       0.00,   974000.00,      0.00,   974000.00],
+            VIII: [       0.00,       0.00,        0.00,      0.00,        0.00],
+            IX:   [       0.00,       0.00,        0.00,      0.00,        0.00]
+          },
+          sub: {
+            corriente:  [ 238974.30, -253378.51, 12570400.00,  80600.00, 12636595.79],
+            capital:    [  14404.21,       0.00, 35936600.00,  38995.15, 35989999.36],
+            no_fin:     [ 253378.51, -253378.51, 48507000.00, 119595.15, 48626595.15],
+            financiero: [      0.00,       0.00,        0.00,      0.00,        0.00],
+            total:      [ 253378.51, -253378.51, 48507000.00, 119595.15, 48626595.15]
+          }
+        },
+        "Marzo": {
+          caps: {
+            I:    [  267562.05,   -45052.56,    437256.50,    900.00,    660665.99],
+            II:   [  462627.69,  -644471.71,  3277943.37, 212800.23,  3308899.58],
+            III:  [  519510.40,  -519462.12,        0.00,      0.00,        48.28],
+            IV:   [  392407.00,  -465504.46,  9200545.46,   3100.00,  9130548.00],
+            VI:   [  143461.96,  -111078.25, 77578311.11, 167521.57, 77778216.39],
+            VII:  [       0.00,       0.00,    973486.89,      0.00,   973486.89],
+            VIII: [       0.00,       0.00,         0.00,      0.00,        0.00],
+            IX:   [       0.00,       0.00,         0.00,      0.00,        0.00]
+          },
+          sub: {
+            corriente:  [1642107.14, -1674490.85, 12915745.33, 216800.23,  13100161.85],
+            capital:    [ 143461.96,  -111078.25, 78551797.00, 167521.57,  78751703.28],
+            no_fin:     [1785569.10, -1785569.10, 91467543.33, 384321.80,  91851865.13],
+            financiero: [      0.00,        0.00,        0.00,      0.00,        0.00],
+            total:      [1785569.10, -1785569.10, 91467543.33, 384321.80,  91851865.13]
+          }
+        }
+      }
+    }
+  },
+
+  // ── 2025 ──────────────────────────────────────────────────
   2025: {
     "1T": {
       meses: ["Enero","Febrero","Marzo"],
@@ -558,9 +541,7 @@ const DB = {
     }
   },
 
-  // ──────────────────────────────────────────────────
-  //  2024  (completo, 1T–4T)
-  // ──────────────────────────────────────────────────
+  // ── 2024 ──────────────────────────────────────────────────
   2024: {
     "1T": {
       meses: ["Enero","Febrero","Marzo"],
@@ -812,9 +793,7 @@ const DB = {
     }
   },
 
-  // ──────────────────────────────────────────────────
-  //  2023  (completo, 1T–4T)
-  // ──────────────────────────────────────────────────
+  // ── 2023 ──────────────────────────────────────────────────
   2023: {
     "1T": {
       meses: ["Enero","Febrero","Marzo"],
@@ -1066,9 +1045,7 @@ const DB = {
     }
   },
 
-  // ──────────────────────────────────────────────────
-  //  2022  (completo, 1T–4T)
-  // ──────────────────────────────────────────────────
+  // ── 2022 ──────────────────────────────────────────────────
   2022: {
     "1T": {
       meses: ["Enero","Febrero","Marzo"],
@@ -1322,7 +1299,7 @@ const DB = {
 };
 
 // ══════════════════════════════════════════════════════════════
-//  FORMATO NUMÉRICO ESPAÑOL
+//  FORMATO NUMÉRICO
 // ══════════════════════════════════════════════════════════════
 function fmt(n) {
   if (n === null || n === undefined) return '—';
@@ -1331,9 +1308,9 @@ function fmt(n) {
   return v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function tdNum(v, extraClass) {
+function tdNum(v) {
   const n = Number(v);
-  const cls = ['num', n < 0 ? 'neg' : (n === 0 ? 'zero' : ''), extraClass || ''].filter(Boolean).join(' ');
+  const cls = ['num', n < 0 ? 'neg' : (n === 0 ? 'zero' : '')].filter(Boolean).join(' ');
   return `<td class="${cls}">${fmt(v)}</td>`;
 }
 
@@ -1351,22 +1328,16 @@ function triLabel() {
 
 function renderMes(mes, d) {
   const capsOrder = ['I','II','III','IV','VI','VII','VIII','IX'];
-
   const capRows = capsOrder.map(cap => {
     const r = d.caps[cap];
     return `<tr>
       <td class="cap">${cap}</td>
       <td class="desc">${CAPS[cap]}</td>
-      ${tdNum(r[0])}
-      ${tdNum(r[1])}
-      ${tdNum(r[2])}
-      ${tdNum(r[3])}
-      ${tdNum(r[4])}
+      ${tdNum(r[0])}${tdNum(r[1])}${tdNum(r[2])}${tdNum(r[3])}${tdNum(r[4])}
     </tr>`;
   }).join('');
 
   const s = d.sub;
-
   return `
   <div class="mes-block">
     <div class="mes-title">Modificaciones de Crédito a ${mes}</div>
@@ -1425,7 +1396,6 @@ function render() {
   const tri = selTri.value;
   const bloque = DB[y] && DB[y][tri];
 
-  // Actualizar info
   info.textContent = bloque
     ? `${bloque.meses.length} meses · ${bloque.meses.join(', ')}`
     : '';
@@ -1438,22 +1408,20 @@ function render() {
     return;
   }
 
-  const html = `
+  main.innerHTML = `
     <div class="section-header">
       <h2>Modificaciones de crédito · ${triLabel()} ${y}</h2>
       <p>Acumulado mensual · Capítulos I–IX · Expresado en euros</p>
     </div>
     ${bloque.meses.map(mes => renderMes(mes, bloque.datos[mes])).join('')}
   `;
-  main.innerHTML = html;
 }
 
-// Sincronizar selector de trimestre con el año
+// Sincronizar selector
 selYear.addEventListener('change', () => {
-  // Para 2022, ofrecer 4T; para 2025 solo 1T-3T por ahora
   const y = parseInt(selYear.value);
   const opt4T = selTri.querySelector('option[value="4T"]');
-  if (y === 2025) {
+  if (y === 2026 || y === 2025) {
     opt4T.textContent = '4.º Trimestre (pendiente)';
   } else {
     opt4T.textContent = '4.º Trimestre';
@@ -1463,66 +1431,36 @@ selYear.addEventListener('change', () => {
 selTri.addEventListener('change', render);
 
 // ══════════════════════════════════════════════════════════════
-//  EXPORTACIÓN A EXCEL Y CSV
+//  EXPORTACIÓN
 // ══════════════════════════════════════════════════════════════
-
 function buildExportData() {
   const y = parseInt(selYear.value);
   const tri = selTri.value;
   const bloque = DB[y] && DB[y][tri];
-  
   if (!bloque) return null;
 
   const rows = [];
-  
-  // Añadir cada mes como sección
   bloque.meses.forEach(mes => {
     const d = bloque.datos[mes];
     const capsOrder = ['I','II','III','IV','VI','VII','VIII','IX'];
-    
-    // Encabezado del mes
     rows.push([`MODIFICACIONES DE CRÉDITO A ${mes.toUpperCase()}`]);
     rows.push([]);
-    
-    // Encabezados de columna
-    rows.push([
-      'Aplicación Presupuestaria',
-      'Descripción',
-      'Transferencias de crédito - Positivas',
-      'Transferencias de crédito - Negativas',
-      'Incorporaciones de remanente',
-      'Créditos generados por ingresos',
-      'Total modificaciones'
-    ]);
-    
-    // Filas de capítulos
+    rows.push(['Aplicación Presupuestaria','Descripción','Transferencias de crédito - Positivas','Transferencias de crédito - Negativas','Incorporaciones de remanente','Créditos generados por ingresos','Total modificaciones']);
     capsOrder.forEach(cap => {
       const r = d.caps[cap];
-      rows.push([
-        cap,
-        CAPS[cap],
-        r[0],
-        r[1],
-        r[2],
-        r[3],
-        r[4]
-      ]);
+      rows.push([cap, CAPS[cap], r[0], r[1], r[2], r[3], r[4]]);
     });
-    
-    // Subtotales
     const s = d.sub;
     rows.push([]);
-    rows.push(['', 'TOTAL OPERACIONES CORRIENTES', s.corriente[0], s.corriente[1], s.corriente[2], s.corriente[3], s.corriente[4]]);
-    rows.push(['', 'TOTAL OPERACIONES DE CAPITAL', s.capital[0], s.capital[1], s.capital[2], s.capital[3], s.capital[4]]);
+    rows.push(['','TOTAL OPERACIONES CORRIENTES',   s.corriente[0],s.corriente[1],s.corriente[2],s.corriente[3],s.corriente[4]]);
+    rows.push(['','TOTAL OPERACIONES DE CAPITAL',   s.capital[0],  s.capital[1],  s.capital[2],  s.capital[3],  s.capital[4]]);
     rows.push([]);
-    rows.push(['', 'TOTAL OPERACIONES NO FINANCIERAS', s.no_fin[0], s.no_fin[1], s.no_fin[2], s.no_fin[3], s.no_fin[4]]);
-    rows.push(['', 'TOTAL OPERACIONES FINANCIERAS', s.financiero[0], s.financiero[1], s.financiero[2], s.financiero[3], s.financiero[4]]);
+    rows.push(['','TOTAL OPERACIONES NO FINANCIERAS',s.no_fin[0],  s.no_fin[1],  s.no_fin[2],  s.no_fin[3],  s.no_fin[4]]);
+    rows.push(['','TOTAL OPERACIONES FINANCIERAS',  s.financiero[0],s.financiero[1],s.financiero[2],s.financiero[3],s.financiero[4]]);
     rows.push([]);
-    rows.push(['', 'TOTAL', s.total[0], s.total[1], s.total[2], s.total[3], s.total[4]]);
-    rows.push([]);
-    rows.push([]);
+    rows.push(['','TOTAL',                          s.total[0],    s.total[1],    s.total[2],    s.total[3],    s.total[4]]);
+    rows.push([]); rows.push([]);
   });
-  
   return rows;
 }
 
@@ -1530,55 +1468,28 @@ function exportToExcel() {
   const y = parseInt(selYear.value);
   const tri = selTri.value;
   const data = buildExportData();
-  
-  if (!data) {
-    alert('No hay datos disponibles para exportar');
-    return;
-  }
-  
-  // Añadir metadatos al inicio
+  if (!data) { alert('No hay datos disponibles para exportar'); return; }
+
   const metadata = [
     [`Universidad Complutense de Madrid — Modificaciones de Crédito ${tri} ${y}`],
     ['Datos facilitados por la Vicegerencia Económica'],
     ['Fuente: Portal de Transparencia UCM'],
     []
   ];
-  
   const allRows = [...metadata, ...data];
-  
   const ws = XLSX.utils.aoa_to_sheet(allRows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, `${tri} ${y}`);
-  
-  // Formato de números (empezando desde fila 4 por los metadatos)
+
   const range = XLSX.utils.decode_range(ws['!ref']);
   for (let R = 4; R <= range.e.r; ++R) {
     for (let C = 2; C <= 6; ++C) {
-      const addr = XLSX.utils.encode_cell({r: R, c: C});
-      if (ws[addr] && typeof ws[addr].v === 'number') {
-        ws[addr].z = '#,##0.00';
-      }
+      const addr = XLSX.utils.encode_cell({r:R, c:C});
+      if (ws[addr] && typeof ws[addr].v === 'number') ws[addr].z = '#,##0.00';
     }
   }
-  
-  // Merge cells para los metadatos
-  ws['!merges'] = [
-    {s:{r:0,c:0}, e:{r:0,c:6}},
-    {s:{r:1,c:0}, e:{r:1,c:6}},
-    {s:{r:2,c:0}, e:{r:2,c:6}}
-  ];
-  
-  // Ancho de columnas
-  ws['!cols'] = [
-    {wch: 8},   // Cap
-    {wch: 38},  // Descripción
-    {wch: 18},  // Trans positivas
-    {wch: 18},  // Trans negativas
-    {wch: 20},  // Incorporaciones
-    {wch: 20},  // Créditos generados
-    {wch: 18}   // Total
-  ];
-  
+  ws['!merges'] = [{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:0},e:{r:1,c:6}},{s:{r:2,c:0},e:{r:2,c:6}}];
+  ws['!cols'] = [{wch:8},{wch:38},{wch:18},{wch:18},{wch:20},{wch:20},{wch:18}];
   XLSX.writeFile(wb, `UCM_Modificaciones_Credito_${y}_${tri}.xlsx`);
 }
 
@@ -1586,13 +1497,8 @@ function exportToCSV() {
   const y = parseInt(selYear.value);
   const tri = selTri.value;
   const data = buildExportData();
-  
-  if (!data) {
-    alert('No hay datos disponibles para exportar');
-    return;
-  }
-  
-  // Añadir metadatos al inicio
+  if (!data) { alert('No hay datos disponibles para exportar'); return; }
+
   const metadata = [
     ['sep=;'],
     [`Universidad Complutense de Madrid — Modificaciones de Crédito ${tri} ${y}`],
@@ -1600,31 +1506,24 @@ function exportToCSV() {
     ['Fuente: Portal de Transparencia UCM'],
     ['']
   ];
-  
-  // Formatear números en español
-  const formatted = data.map(row => 
+  const formatted = data.map(row =>
     row.map(cell => {
-      if (typeof cell === 'number') {
-        return cell.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
+      if (typeof cell === 'number')
+        return cell.toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2});
       return cell;
     })
   );
-  
   const allRows = [...metadata, ...formatted];
-  
-  const csv = allRows.map(row => 
+  const csv = allRows.map(row =>
     row.map(cell => {
       const str = String(cell || '');
-      // Escapar comillas y envolver en comillas si contiene coma, punto y coma o salto de línea
-      if (str.includes(',') || str.includes(';') || str.includes('\n') || str.includes('"')) {
-        return `"${str.replace(/"/g, '""')}"`;
-      }
+      if (str.includes(',') || str.includes(';') || str.includes('\n') || str.includes('"'))
+        return `"${str.replace(/"/g,'""')}"`;
       return str;
     }).join(';')
   ).join('\r\n');
-  
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8;'});
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `UCM_Modificaciones_Credito_${y}_${tri}.csv`;
