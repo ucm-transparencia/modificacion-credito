@@ -1,1347 +1,1155 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Modificaciones de Crédito — UCM</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #e8e8e8 100%); padding: 20px; min-height: 100vh; }
-  .container { max-width: 100%; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); overflow: hidden; }
-  .header { background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%); color: white; padding: 16px 30px; }
-  .header h1 { font-size: 22px; font-weight: 400; margin: 0; }
-  .controls-bar { padding: 14px 30px; background: white; border-bottom: 2px solid #e9ecef; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .control-item { display: flex; flex-direction: column; gap: 3px; }
-  .control-item label { font-size: 11px; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
-  .control-item select { border: 2px solid #dee2e6; border-radius: 7px; padding: 9px 32px 9px 12px; font-size: 13px; font-family: inherit; font-weight: 600; background: white; color: #2f2f2f; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23495057' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; min-width: 160px; transition: all 0.3s; }
-  .control-item select:hover { border-color: #b71234; background-color: #fff5f7; }
-  .control-item select:focus { outline: none; border-color: #b71234; }
-  .controls-info { margin-left: auto; font-size: 12px; color: #868e96; font-style: italic; }
-  .export-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border: none; border-radius: 7px; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.3s; font-family: inherit; color: white; }
-  .export-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-  .export-btn.xlsx { background: #1D6F42; }
-  .export-btn.csv  { background: #217346; }
-  .export-btn svg  { width: 16px; height: 16px; flex-shrink: 0; }
-  .main { padding: 28px 30px 60px; }
-  .section-header { margin-bottom: 24px; }
-  .section-header h2 { font-size: 20px; font-weight: 700; color: #b71234; margin-bottom: 4px; }
-  .section-header p  { font-size: 13px; color: #6c757d; }
-  .mes-block { background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 28px; overflow: hidden; border: 1px solid #dee2e6; }
-  .mes-title { background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%); color: white; padding: 10px 20px; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
-  .tabla-wrap { overflow-x: auto; border: 1px solid #dee2e6; border-radius: 8px; }
-  table { width: 100%; border-collapse: collapse; background: white; font-size: 13px; }
-  thead { background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%); color: white; }
-  thead th { padding: 10px 12px; text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
-  thead th.num { text-align: right; }
-  .subhead th { background: #c94060; font-size: 11px; padding: 6px 12px; font-weight: 500; }
-  tbody tr { border-bottom: 1px solid #e9ecef; }
-  tbody tr:hover { background: #f8f9fa; }
-  tbody tr:nth-child(even) { background: #fafafa; }
-  tbody tr:nth-child(even):hover { background: #f0f0f0; }
-  td { padding: 9px 12px; vertical-align: middle; }
-  td.cap  { font-weight: 700; color: #b71234; width: 36px; font-size: 13px; }
-  td.desc { color: #2f2f2f; }
-  td.num  { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
-  td.neg  { color: #c0392b; }
-  td.zero { color: #adb5bd; }
-  tr.subtotal td { background: #f0f0f0; font-weight: 700; font-size: 12px; color: #2f2f2f; border-top: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6; padding: 8px 12px; }
-  tr.subtotal td.cap { color: #2f2f2f; }
-  tr.total-row td { background: linear-gradient(135deg, #b71234 0%, #8b0d27 100%); color: white; font-weight: 700; font-size: 13px; border-top: 2px solid #8b0d27; padding: 10px 12px; }
-  tr.total-row td.neg { color: #ffcdd2; }
-  .no-data { text-align: center; padding: 48px 24px; color: #6c757d; font-size: 15px; font-style: italic; background: white; border-radius: 10px; border: 1px solid #dee2e6; }
-  .footer { padding: 20px 30px; background: #e9ecef; color: #2f2f2f; text-align: center; font-size: 14px; }
-  .footer a { color: #b71234; text-decoration: none; font-weight: 600; }
-  .footer a:hover { text-decoration: underline; }
-  @media (max-width: 768px) { body { padding: 10px; } .header { padding: 15px 20px; } .controls-bar { padding: 12px 20px; } .main { padding: 20px 15px 40px; } .controls-info { display: none; } table { font-size: 11.5px; } td, th { padding: 7px 8px; } }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grado de ejecución presupuestaria UCM — Portal de Transparencia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --ucm:#9d2235;--ucm-d:#7a1a28;--ucm-l:#f5e6ea;--ucm-ll:#fdf4f6;
+            --gris:#1c1c2e;--gris-m:#4a5568;--gris-c:#f0f3f7;--gris-b:#e4e9f0;
+            --blanco:#fff;
+            --fn:'DM Sans',system-ui,sans-serif;--fd:'DM Serif Display',Georgia,serif;
+            --dur:.3s;--ease:cubic-bezier(.4,0,.2,1);
+            --sh-s:0 1px 4px rgba(0,0,0,.06);--sh-m:0 4px 20px rgba(0,0,0,.09);
+            --max:1200px;
+        }
+
+        html { scroll-behavior: smooth; font-size: 15px; }
+
+        body {
+            font-family: var(--fn);
+            background: var(--gris-c);
+            color: var(--gris);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .hero-wrap,
+        .page-wrap {
+            max-width: calc(var(--max) + 40px);
+            margin: 0 auto;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .hero-wrap { background: var(--gris-c); padding-top: 20px; padding-bottom: 0; }
+        @media(max-width:600px) {
+            .hero-wrap  { padding: 14px 12px 0; }
+            .page-wrap  { padding-left: 12px; padding-right: 12px; }
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #9d2235 0%, #b82a40 100%);
+            color: #fff;
+            padding: 18px 24px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px 12px 0 0;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+        .hero-inner {
+            max-width: 100%;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .hero-icon {
+            width: 42px; height: 42px;
+            background: rgba(255,255,255,.15);
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,.25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .hero-text h1 {
+            font-family: var(--fn);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        .hero-text p {
+            font-size: clamp(.75rem, 2vw, .82rem);
+            color: rgba(255,255,255,.88);
+            line-height: 1.4;
+        }
+
+        .page-wrap { padding-top: 0; padding-bottom: 60px; }
+
+        .container {
+            background: var(--blanco);
+            border-radius: 0 0 14px 14px;
+            border: 1px solid var(--gris-b);
+            border-top: none;
+            overflow: hidden;
+            box-shadow: var(--sh-s);
+        }
+
+        .controls {
+            padding: 24px 24px 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid var(--gris-b);
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .control-item { display: flex; flex-direction: column; }
+
+        .control-item label {
+            font-weight: 700;
+            color: var(--gris-m);
+            margin-bottom: 6px;
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .control-item select {
+            padding: 9px 12px;
+            border: 2px solid var(--gris-b);
+            border-radius: 8px;
+            font-size: .85rem;
+            font-family: var(--fn);
+            background: white;
+            cursor: pointer;
+            color: var(--gris);
+            transition: all var(--dur) var(--ease);
+        }
+        .control-item select:hover  { border-color: var(--ucm); }
+        .control-item select:focus  { outline: none; border-color: var(--ucm); box-shadow: 0 0 0 3px rgba(157,34,53,.1); }
+
+        .view-toggles { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .view-toggle {
+            flex: 1;
+            min-width: 120px;
+            padding: 9px 16px;
+            border: 2px solid var(--gris-b);
+            background: var(--gris-c);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: var(--fn);
+            text-align: center;
+            transition: all var(--dur) var(--ease);
+            font-size: .8rem;
+            color: var(--gris-m);
+        }
+        .view-toggle:hover  { border-color: var(--ucm); color: var(--ucm); background: var(--ucm-ll); }
+        .view-toggle.active { background: var(--ucm); color: #fff; border-color: var(--ucm); box-shadow: 0 2px 10px rgba(157,34,53,.25); }
+
+        .download-section {
+            padding: 16px 24px;
+            background: #fff;
+            border-bottom: 2px solid var(--gris-b);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .download-section h3 {
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--gris-m);
+            margin-right: 4px;
+            flex-shrink: 0;
+        }
+
+        .download-btn {
+            padding: 8px 16px;
+            background: #166534;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-weight: 700;
+            font-family: var(--fn);
+            font-size: .74rem;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            cursor: pointer;
+            transition: all var(--dur) var(--ease);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+        }
+        .download-btn:hover  { background: #14532d; box-shadow: 0 3px 10px rgba(22,101,52,.3); transform: translateY(-1px); }
+        .download-btn:active { transform: translateY(0); }
+        .download-btn svg    { width: 14px; height: 14px; }
+
+        .data-table-section {
+            padding: 0 24px 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid var(--gris-b);
+        }
+        .data-table-section h3 {
+            font-family: var(--fd);
+            font-size: clamp(.9rem, 2.5vw, 1.05rem);
+            font-weight: 600;
+            color: var(--gris);
+            padding: 18px 0 10px;
+        }
+        .data-table-section h4 {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--gris-m);
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            padding: 14px 0 8px;
+            border-top: 1px solid var(--gris-b);
+            margin-top: 4px;
+        }
+        .data-table-section h4:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+        .data-table-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--gris-b);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .82rem;
+            background: white;
+        }
+        .data-table thead { background: var(--ucm); }
+        .data-table thead th {
+            padding: 10px 14px;
+            color: white;
+            font-weight: 600;
+            font-size: .75rem;
+            text-align: left;
+            white-space: nowrap;
+            letter-spacing: .03em;
+        }
+        .data-table thead th.num { text-align: right; }
+        .data-table tbody td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--gris-b);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .data-table tbody td.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            font-size: .8rem;
+        }
+        .data-table tbody td.neg { color: var(--ucm); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover { background: var(--ucm-ll); }
+        .data-table tbody tr:nth-child(even) { background: #fafafa; }
+        .data-table tbody tr:nth-child(even):hover { background: var(--ucm-ll); }
+        .data-table tfoot tr td {
+            padding: 9px 14px;
+            font-weight: 700;
+            background: var(--ucm-ll);
+            border-top: 2px solid var(--ucm-l);
+            font-size: .8rem;
+        }
+        .data-table tfoot tr td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+        .chart-container {
+            padding: 24px;
+            position: relative;
+            height: 520px;
+            background: #fff;
+        }
+
+        .footer {
+            background: var(--blanco);
+            border-top: 1px solid var(--gris-b);
+            padding: 16px 24px;
+            color: var(--gris-m);
+            text-align: center;
+            font-size: .77rem;
+            line-height: 1.7;
+        }
+        .footer a { color: var(--ucm-d); text-decoration: underline; text-decoration-color: rgba(157,34,53,.3); }
+        .footer a:hover { text-decoration-color: var(--ucm); }
+
+        @media (max-width: 768px) {
+            .control-group { grid-template-columns: 1fr; }
+            .chart-container { height: 380px; padding: 16px; }
+            .download-section { flex-direction: column; align-items: stretch; }
+            .download-btn { width: 100%; justify-content: center; }
+        }
+    </style>
 </head>
 <body>
+
+<div class="hero-wrap">
+    <header class="hero" id="inicio">
+        <div class="hero-inner">
+            <div class="hero-icon" aria-hidden="true">📊</div>
+            <div class="hero-text">
+                <h1>Grado de ejecución presupuestaria</h1>
+                <p>Visualización interactiva de ingresos y gastos por trimestre — Universidad Complutense de Madrid</p>
+            </div>
+        </div>
+    </header>
+</div>
+
+<div class="page-wrap">
 <div class="container">
-<div class="header">
-  <h1>📋 Modificaciones de Crédito — Portal de Transparencia UCM</h1>
+
+    <div class="controls">
+        <div class="control-group">
+            <div class="control-item">
+                <label for="year-select">Año</label>
+                <select id="year-select">
+                    <option value="2026" selected>2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                </select>
+            </div>
+            <div class="control-item">
+                <label for="trimestre-select">Trimestre</label>
+                <select id="trimestre-select">
+                    <option value="1T" selected>1.er Trimestre</option>
+                    <option value="2T">2.º Trimestre</option>
+                    <option value="3T">3.er Trimestre</option>
+                    <option value="4T">4.º Trimestre</option>
+                </select>
+            </div>
+            <div class="control-item">
+                <label for="tipo-select">Tipo de datos</label>
+                <select id="tipo-select">
+                    <option value="ingresos" selected>Ingresos — Derechos reconocidos</option>
+                    <option value="gastos">Gastos — Obligaciones reconocidas</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="control-item">
+            <label>Vista de gráfico</label>
+            <div class="view-toggles">
+                <button class="view-toggle active" data-view="bar">📊 Barras por mes</button>
+                <button class="view-toggle" data-view="line">📈 Evolución temporal</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="download-section">
+        <h3>Descargar datos:</h3>
+        <button class="download-btn" id="btnCSV">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Trimestre actual (CSV)
+        </button>
+        <button class="download-btn" id="btnXLSX">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8 17l2-3-2-3h1.5l1.25 1.9L14 11h1.5l-2 3 2 3H14l-1.25-1.9L11.5 17H8z"/></svg>
+            Trimestre actual (Excel)
+        </button>
+        <button class="download-btn" id="btnCSVTodos">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Todos los trimestres (CSV)
+        </button>
+    </div>
+
+    <div class="data-table-section">
+        <h3 id="tableTitle">Datos del trimestre</h3>
+
+        <h4 id="tableSubtitle1">Por capítulo presupuestario</h4>
+        <div class="data-table-wrap">
+            <table class="data-table" id="dataTable">
+                <thead id="dataTableHead"></thead>
+                <tbody id="dataTableBody"></tbody>
+                <tfoot id="dataTableFoot"></tfoot>
+            </table>
+        </div>
+
+        <h4 id="tableSubtitle2">Por tipo de operación</h4>
+        <div class="data-table-wrap">
+            <table class="data-table" id="dataTableOps">
+                <thead id="dataTableOpsHead"></thead>
+                <tbody id="dataTableOpsBody"></tbody>
+                <tfoot id="dataTableOpsFoot"></tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="mainChart"></canvas>
+    </div>
+
+    <div class="footer">
+        Datos facilitados por la <a href="https://www.ucm.es/directorio/?eid=962" target="_blank" rel="noopener">Vicegerencia Económica</a> ·
+        <a href="https://www.ucm.es/portaldetransparencia" target="_blank" rel="noopener">Portal de Transparencia — Universidad Complutense de Madrid</a>
+    </div>
+
 </div>
-<div class="controls-bar">
-  <div class="control-item">
-    <label for="year-select">Año</label>
-    <select id="year-select">
-      <option value="2026" selected>2026</option>
-      <option value="2025">2025</option>
-      <option value="2024">2024</option>
-      <option value="2023">2023</option>
-      <option value="2022">2022</option>
-    </select>
-  </div>
-  <div class="control-item">
-    <label for="tri-select">Trimestre</label>
-    <select id="tri-select">
-      <option value="1T" selected>1.er Trimestre</option>
-      <option value="2T">2.º Trimestre</option>
-      <option value="3T">3.er Trimestre</option>
-      <option value="4T">4.º Trimestre</option>
-    </select>
-  </div>
-  <div class="controls-info" id="controls-info"></div>
-  <div style="display: flex; gap: 8px;">
-    <button class="export-btn xlsx" id="btn-excel" title="Descargar en Excel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      Excel (.xlsx)
-    </button>
-    <button class="export-btn csv" id="btn-csv" title="Descargar en CSV">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      CSV
-    </button>
-  </div>
 </div>
-<main class="main" id="main-content"></main>
-<div class="footer">
-  Datos facilitados por la <a href="https://www.ucm.es/directorio/?eid=962" target="_blank" rel="noopener">Vicegerencia Económica</a> · Portal de Transparencia · <a href="https://www.ucm.es/portaldetransparencia/grado-ejecucion-presupuestaria" target="_blank" rel="noopener">Universidad Complutense de Madrid</a>
-</div>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <script>
-const CAPS = {
-  I:   'Gastos de Personal',
-  II:  'Gastos Corrientes',
-  III: 'Gastos Financieros',
-  IV:  'Transferencias Corrientes',
-  VI:  'Inversiones Reales',
-  VII: 'Transferencias de Capital',
-  VIII:'Activos Financieros',
-  IX:  'Pasivos Financieros'
+const UCM = {
+    rojo:   '#9d2235',
+    gris:   '#979492',
+    dorado: '#9B8942',
+    sec: ['#9d2235','#979492','#9B8942','#7a1a28','#c84a5f','#6b6967','#b4b1ae','#8a7a3a','#b5a363','#5a0920']
 };
 
+// ══════════════════════════════════════════════════════════════
+//  BASE DE DATOS
+// ══════════════════════════════════════════════════════════════
 const DB = {
-
   // ── 2026 ──────────────────────────────────────────────────
   2026: {
     "1T": {
-      meses: ["Enero","Febrero","Marzo"],
-      datos: {
-        "Enero": {
-          caps: {
-            I:    [0.00,       0.00,       238000.00,      0.00,      238000.00],
-            II:   [0.00,       0.00,      1141000.00,   1000.00,     1142000.00],
-            III:  [0.00,       0.00,            0.00,      0.00,           0.00],
-            IV:   [0.00,       0.00,      6796000.00,      0.00,     6796000.00],
-            VI:   [0.00,       0.00,     26992000.00,   2000.00,    26994000.00],
-            VII:  [0.00,       0.00,        44000.00,      0.00,       44000.00],
-            VIII: [0.00,       0.00,            0.00,      0.00,           0.00],
-            IX:   [0.00,       0.00,            0.00,      0.00,           0.00]
-          },
-          sub: {
-            corriente:  [0.00,  0.00,  8175000.00,   1000.00,  8176000.00],
-            capital:    [0.00,  0.00, 27036000.00,   2000.00, 27038000.00],
-            no_fin:     [0.00,  0.00, 35211000.00,   3000.00, 35214000.00],
-            financiero: [0.00,  0.00,        0.00,      0.00,        0.00],
-            total:      [0.00,  0.00, 35211000.00,   3000.00, 35214000.00]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [2577000.00,   33513000.00,  1760000.00,       0.00,   181000.00,  74000.00, 0.00],
+          "Febrero": [6747000.00,   68953000.00,  2195000.00,  105000.00,  2312000.00, 154000.00, 0.00],
+          "Marzo":   [9689352.32,  102179372.58,  2531043.96,  106706.80,  9403214.29, 157172.37, 0.00]
         },
-        "Febrero": {
-          caps: {
-            I:    [  124573.00,   -3477.21,   434500.00,      0.00,   555595.79],
-            II:   [   52481.39, -220381.39,  3207000.00,  80600.00,  3119700.00],
-            III:  [     489.91,    -489.91,        0.00,      0.00,        0.00],
-            IV:   [   61430.00,  -29030.00,  8928900.00,      0.00,  8961300.00],
-            VI:   [   14404.21,       0.00, 34962600.00,  38995.15, 35015999.36],
-            VII:  [       0.00,       0.00,   974000.00,      0.00,   974000.00],
-            VIII: [       0.00,       0.00,        0.00,      0.00,        0.00],
-            IX:   [       0.00,       0.00,        0.00,      0.00,        0.00]
-          },
-          sub: {
-            corriente:  [ 238974.30, -253378.51, 12570400.00,  80600.00, 12636595.79],
-            capital:    [  14404.21,       0.00, 35936600.00,  38995.15, 35989999.36],
-            no_fin:     [ 253378.51, -253378.51, 48507000.00, 119595.15, 48626595.15],
-            financiero: [      0.00,       0.00,        0.00,      0.00,        0.00],
-            total:      [ 253378.51, -253378.51, 48507000.00, 119595.15, 48626595.15]
-          }
+        agrup: {
+          corriente:  [37850000.00,  77895000.00, 114399768.86],
+          capital:    [  181000.00,   2417000.00,   9509921.09],
+          financiero: [   74000.00,    154000.00,    157172.37]
+        }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [36123312.73,   185207.64,  13721.68,  129831.14,   31980.20,  252923.06, 200000.00,    300.00],
+          "Febrero": [72224685.72,  6279261.88,  47066.55,  502869.54,  436955.89, 1731851.54, 200000.00,  20000.00],
+          "Marzo":   [108691890.55,10868905.18, 610803.20, 1658838.39, 8986043.24, 1731551.54, 200000.00,  63745.58]
         },
-        "Marzo": {
-          caps: {
-            I:    [  267562.05,   -45052.56,    437256.50,    900.00,    660665.99],
-            II:   [  462627.69,  -644471.71,  3277943.37, 212800.23,  3308899.58],
-            III:  [  519510.40,  -519462.12,        0.00,      0.00,        48.28],
-            IV:   [  392407.00,  -465504.46,  9200545.46,   3100.00,  9130548.00],
-            VI:   [  143461.96,  -111078.25, 77578311.11, 167521.57, 77778216.39],
-            VII:  [       0.00,       0.00,    973486.89,      0.00,   973486.89],
-            VIII: [       0.00,       0.00,         0.00,      0.00,        0.00],
-            IX:   [       0.00,       0.00,         0.00,      0.00,        0.00]
-          },
-          sub: {
-            corriente:  [1642107.14, -1674490.85, 12915745.33, 216800.23,  13100161.85],
-            capital:    [ 143461.96,  -111078.25, 78551797.00, 167521.57,  78751703.28],
-            no_fin:     [1785569.10, -1785569.10, 91467543.33, 384321.80,  91851865.13],
-            financiero: [      0.00,        0.00,        0.00,      0.00,        0.00],
-            total:      [1785569.10, -1785569.10, 91467543.33, 384321.80,  91851865.13]
-          }
+        agrup: {
+          corriente:  [36452073.19,  79053883.69, 121830437.32],
+          capital:    [  284903.26,   2168807.43,  10717594.78],
+          financiero: [  200300.00,    220000.00,    263745.58]
+        }
+      }
+    },
+    "2T": {
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [13010598.95, 137072188.27, 3538563.09, 153477.26, 14577148.77, 312687.56, 10000.00],
+          "Mayo":  [18269274.11, 184430184.52, 4022153.43, 155748.27, 20844114.29, 393948.62, 10000.00],
+          "Junio": [22097675.35, 218404418.32, 4537505.49, 248320.51, 23568622.90, 471035.07,  7671.48]
+        },
+        agrup: {
+          corriente:  [153621350.31, 206721612.06, 245039599.16],
+          capital:    [ 14730626.03,  20999862.56,  23816943.41],
+          financiero: [   322687.56,    403948.62,    478706.55]
+        }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [159694939.08, 16618493.81, 632981.08, 2264806.45, 16826897.19, 1731851.54, 200000.00,  63745.58],
+          "Mayo":  [197632461.79, 21698814.91, 819006.94, 2915999.10, 25257999.85, 3771088.78, 457104.74,  63745.58],
+          "Junio": [257498581.02, 26852834.55, 885522.19, 3898565.12, 41045392.34, 4585523.69, 457104.74, 120414.36]
+        },
+        agrup: {
+          corriente:  [179211220.42, 223066282.74, 289135502.88],
+          capital:    [ 18558748.73,  29029088.63,  45630916.03],
+          financiero: [   263745.58,    520850.32,    577519.10]
         }
       }
     }
   },
-
   // ── 2025 ──────────────────────────────────────────────────
   2025: {
     "1T": {
-      meses: ["Enero","Febrero","Marzo"],
-      datos: {
-        "Enero": {
-          caps: {
-            I:    [16201.25,     -12489.23,    0.00,         0.00,        3712.02],
-            II:   [419664.09,    -461349.36,   304432.00,    0.00,        262746.73],
-            III:  [60.00,        0.00,         0.00,         0.00,        60.00],
-            IV:   [44625.00,     -13769.96,    4566049.05,   0.00,        4596904.09],
-            VI:   [81975.12,     -80016.91,    21024587.38,  0.00,        21026545.59],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [480550.34,   -487608.55,  4870481.05,  0.00,       4863422.84],
-            capital:     [81975.12,    -80016.91,   21024587.38, 0.00,       21026545.59],
-            no_fin:      [562525.46,   -567625.46,  25895068.43, 0.00,       25889968.43],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [567625.46,   -567625.46,  25895068.43, 0.00,       25895068.43]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [2440081.00,   -1009753.95, 170632.66,  0.00,       -83198.47,  77099.95,  0.00],
+          "Febrero": [6462899.57,   61777259.61, 1939873.38, 31163.88,   6143436.97, 159795.71, 0.00],
+          "Marzo":   [10106219.08,  95316195.14, 2287422.53, 27756.84,   8683346.14, 249605.25, 0.00]
         },
-        "Febrero": {
-          caps: {
-            I:    [101443.09,    -102505.26,   147062.58,    0.00,        146000.41],
-            II:   [1025559.21,   -1118230.44,  3276972.26,   5699.13,     3190000.16],
-            III:  [3397.61,      0.00,         0.00,         0.00,        3397.61],
-            IV:   [257214.19,    -241031.69,   4784488.60,   0.00,        4800671.10],
-            VI:   [172766.43,    -103713.14,   61868690.97,  0.00,        61937744.26],
-            VII:  [0.00,         0.00,         662576.42,    0.00,        662576.42],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1387614.10,  -1461767.39, 8208523.44,  5699.13,    8140069.28],
-            capital:     [172766.43,   -103713.14,  62531267.39, 0.00,       62600320.68],
-            no_fin:      [1560380.53,  -1565480.53, 70739790.83, 5699.13,    70740389.96],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [1565480.53,  -1565480.53, 70739790.83, 5699.13,    70745489.96]
-          }
+        agrup: { corriente:[1600959.71,70180032.56,107709836.75], capital:[-83198.47,6174600.85,8711102.98], financiero:[77099.95,159795.71,249605.25] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [35604856.89,  584975.24,   32394.91,  130456.35,  6770.56,     124197.18,  200000.00, 0.00],
+          "Febrero": [71171554.05,  6368595.88,  37560.65,  288463.30,  2750417.58,  124197.18,  200000.00, 0.00],
+          "Marzo":   [107032093.17, 14647056.70, 188372.45, 724824.29,  19372887.92, 1254352.30, 200000.00, 43745.58]
         },
-        "Marzo": {
-          caps: {
-            I:    [107332.09,    -114010.26,   212747.37,    3900.00,     209969.20],
-            II:   [1048775.79,   -1210953.78,  3658316.65,   97005.15,    3593143.81],
-            III:  [3897.61,      0.00,         0.00,         0.00,        3897.61],
-            IV:   [303790.19,    -306073.08,   6585263.75,   2000.00,     6584980.86],
-            VI:   [583036.65,    -420895.21,   115904109.19, 3790201.20,  119856451.83],
-            VII:  [0.00,         0.00,         3300791.79,   0.00,        3300791.79],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1463795.68,  -1631037.12, 10456327.77, 102905.15,  10391991.48],
-            capital:     [583036.65,   -420895.21,  119204900.98,3790201.20, 123157243.62],
-            no_fin:      [2046832.33,  -2051932.33, 129661228.75,3893106.35, 133549235.10],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [2051932.33,  -2051932.33, 129661228.75,3893106.35, 133554335.10]
-          }
-        }
+        agrup: { corriente:[36352683.39,77866173.88,122592346.61], capital:[130967.74,2874614.76,20627240.22], financiero:[200000.00,200000.00,243745.58] }
       }
     },
     "2T": {
-      meses: ["Abril","Mayo","Junio"],
-      datos: {
-        "Abril": {
-          caps: {
-            I:    [112005.99,    -490100.09,   250991.41,    3900.00,     -123202.69],
-            II:   [1903416.49,   -1721624.10,  4337539.19,   118063.48,   4637395.06],
-            III:  [3897.61,      -344.61,      0.00,         0.00,        3553.00],
-            IV:   [1095823.19,   -1028052.26,  7922645.68,   2000.00,     7992416.61],
-            VI:   [778879.23,    -659001.45,   115901910.73, 3790913.70,  119812702.21],
-            VII:  [0.00,         0.00,         3712883.36,   0.00,        3712883.36],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [3115143.28,  -3240121.06, 12511176.28, 123963.48,  12510161.98],
-            capital:     [778879.23,   -659001.45,  119614794.09,3790913.70, 123525585.57],
-            no_fin:      [3894022.51,  -3899122.51, 132125970.37,3914877.18, 136035747.55],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [3899122.51,  -3899122.51, 132125970.37,3914877.18, 136040847.55]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [12056529.44, 127087371.86, 2868056.05, 253005.72,  19445579.03, 332873.55,  10000.00],
+          "Mayo":  [16137514.73, 160909276.43, 3349759.71, 105329.01,  25360585.38, 419058.08, -14491.57],
+          "Junio": [20773819.08, 193190266.64, 3760584.85, 266749.06,  27366643.75, 515378.39, -14491.57]
         },
-        "Mayo": {
-          caps: {
-            I:    [4723550.95,   -1572702.20,  255153.64,    14900.00,    3420902.39],
-            II:   [1985449.74,   -4967602.73,  4348389.19,   272589.35,   1638825.55],
-            III:  [203914.04,    -25368.45,    0.00,         0.00,        178545.59],
-            IV:   [705823.19,    -1232234.72,  7927925.68,   17000.00,    7418514.15],
-            VI:   [1022228.06,   -848157.88,   115917945.48, 3873402.66,  119965418.32],
-            VII:  [0.00,         0.00,         3712883.36,   0.00,        3712883.36],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [7618737.92,  -7797908.10, 12531468.51, 304489.35,  12656787.68],
-            capital:     [1022228.06,  -848157.88,  119630828.84,3873402.66, 123678301.68],
-            no_fin:      [8640965.98,  -8646065.98, 132162297.35,4177892.01, 136335089.36],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [8646065.98,  -8646065.98, 132162297.35,4177892.01, 136340189.36]
-          }
+        agrup: { corriente:[142011957.35,180396550.87,217724670.57], capital:[19698584.75,25465914.39,27633392.81], financiero:[342873.55,404566.51,500886.82] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [142851816.90, 19988996.88, 329397.89, 2167949.76, 30109228.33, 4229265.14, 200000.00,  53745.58],
+          "Mayo":  [179314772.35, 24246206.26, 368912.31, 2764892.40, 40925040.56, 4338846.84, 462392.23,  53745.58],
+          "Junio": [236618000.00, 29657000.00, 508000.00, 4118000.00, 58192000.00, 4351000.00, 462000.00, 100000.00]
         },
-        "Junio": {
-          caps: {
-            I:    [4648499.63,   -1540761.00,  255153.64,    31619.50,    3394511.77],
-            II:   [2292000.00,   -5377059.21,  4348389.19,   469075.20,   1732405.18],
-            III:  [203800.00,    -25368.45,    0.00,         0.00,        178431.55],
-            IV:   [688600.00,    -1247037.40,  7927925.68,   33000.00,    7402488.28],
-            VI:   [1306151.04,   -953924.61,   115917945.48, 4071558.16,  120341730.07],
-            VII:  [0.00,         0.00,         3712883.36,   0.00,        3712883.36],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [7832899.63,  -8190226.06, 12531468.51, 533694.70,  12707836.78],
-            capital:     [1306151.04,  -953924.61,  119630828.84,4071558.16, 124054613.43],
-            no_fin:      [9139050.67,  -9144150.67, 132162297.35,4605252.86, 136762450.21],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [9144150.67,  -9144150.67, 132162297.35,4605252.86, 136767550.21]
-          }
-        }
+        agrup: { corriente:[165338161.43,206694783.32,270901000.00], capital:[34338493.47,45263887.40,62543000.00], financiero:[253745.58,516137.81,562000.00] }
       }
     },
     "3T": {
-      meses: ["Julio","Agosto","Septiembre"],
-      datos: {
-        "Julio": {
-          caps: {
-            I:    [4760228.20,   -1665409.51,  255153.64,    38219.50,    3388191.83],
-            II:   [2461062.71,   -5470527.10,  4348389.19,   651086.60,   1990011.40],
-            III:  [276569.04,    -25611.37,    0.00,         0.00,        250957.67],
-            IV:   [1158590.02,   -1751096.53,  7927925.68,   96200.00,    7431619.17],
-            VI:   [1428195.78,   -1745359.59,  115917945.48, 3927668.33,  119528450.00],
-            VII:  [568258.35,    0.00,         3712883.36,   0.00,        4281141.71],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [8656449.97,  -8912644.51, 12531468.51, 785506.10,  13060780.07],
-            capital:     [1996454.13,  -1745359.59, 119630828.84,3927668.33, 123809591.71],
-            no_fin:      [10652904.10, -10658004.10,132162297.35,4713174.43, 136870371.78],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [10658004.10, -10658004.10,132162297.35,4713174.43, 136875471.78]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [24832268.02, 227823315.79, 4672150.53, 295555.42, 31212209.47, 598813.87, 5508.43],
+          "Agosto":     [24856606.51, 259573928.05, 4698790.58, 295555.42, 31592379.44, 598813.87, 5508.43],
+          "Septiembre": [29752308.18, 323371070.84, 5210491.06, 335653.57, 34591915.25, 772838.83, 5508.43]
         },
-        "Agosto": {
-          caps: {
-            I:    [4760228.20,   -1665686.51,  255153.64,    38419.50,    3388114.83],
-            II:   [2461512.71,   -5458197.10,  4348389.19,   670000.60,   2021705.40],
-            III:  [276569.04,    -25711.37,    0.00,         0.00,        250857.67],
-            IV:   [1158590.02,   -1751096.53,  7927925.68,   96200.00,    7431619.17],
-            VI:   [1415315.78,   -1745809.59,  115917945.48, 3926774.96,  119514226.63],
-            VII:  [569185.35,    0.00,         3712883.36,   0.00,        4282068.71],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [8656899.97,  -8900691.51, 12531468.51, 804620.10,  13092297.07],
-            capital:     [1984501.13,  -1745809.59, 119630828.84,3926774.96, 123796295.34],
-            no_fin:      [10641401.10, -10646501.10,132162297.35,4731395.06, 136888592.41],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [10646501.10, -10646501.10,132162297.35,4731395.06, 136893692.41]
-          }
+        agrup: { corriente:[257327734.34,289129325.14,358333870.08], capital:[31507764.89,31887934.86,34927569.82], financiero:[604322.30,604322.30,778347.26] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [272933000.00, 35078000.00, 657953.93, 5495000.00, 66095000.00, 5247380.17, 749371.66,  99763.68],
+          "Agosto":     [309259162.75, 37399274.94, 659159.75, 5848677.88, 70293591.16, 5247380.17, 749371.66,  99763.68],
+          "Septiembre": [347837998.10, 44607015.74, 697018.41, 7343974.74, 85463913.73, 5253320.17, 749371.66, 510876.44]
         },
-        "Septiembre": {
-          caps: {
-            I:    [4792728.72,   -1738761.58,  255153.64,    283577.00,   3592697.78],
-            II:   [2667515.91,   -5685280.17,  4348389.19,   761488.89,   2092113.82],
-            III:  [276569.04,    -26036.37,    0.00,         3500.00,     254032.67],
-            IV:   [1185365.59,   -1796995.20,  7927925.68,   54260.00,    7370556.07],
-            VI:   [1692741.29,   -1942132.58,  115917945.48, 3980958.96,  119649513.15],
-            VII:  [569185.35,    0.00,         3712883.36,   0.00,        4282068.71],
-            VIII: [5100.00,      0.00,         0.00,         0.00,        5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [8922179.26,  -9247073.32, 12531468.51, 1102825.89, 13309400.34],
-            capital:     [2261926.64,  -1942132.58, 119630828.84,3980958.96, 123931581.86],
-            no_fin:      [11184105.90, -11189205.90,132162297.35,5083784.85, 137240982.20],
-            financiero:  [5100.00,     0.00,        0.00,        0.00,       5100.00],
-            total:       [11189205.90, -11189205.90,132162297.35,5083784.85, 137246082.20]
-          }
-        }
+        agrup: { corriente:[314163953.93,353166275.32,400486006.99], capital:[71342380.17,75540971.33,90717233.90], financiero:[849135.34,849135.34,1260248.10] }
       }
     },
     "4T": {
-      meses: ["Octubre","Noviembre","Diciembre"],
-      datos: {
-        "Octubre": {
-          caps: {
-            I:    [4816588.47,   -1878988.48,  255153.64,    285137.00,    3477890.63],
-            II:   [3098325.66,   -6161531.47,  4348389.19,   892512.12,    2177695.50],
-            III:  [306853.89,    -47736.37,    0.00,         3300.00,      262417.52],
-            IV:   [1601115.96,   -2109537.75,  7927925.68,   114560.00,    7534063.89],
-            VI:   [2065584.16,   -2264959.42,  115917945.48, 4138529.82,   119857100.04],
-            VII:  [569185.35,    0.00,         3712883.36,   0.00,         4282068.71],
-            VIII: [5100.00,      0.00,         0.00,         0.00,         5100.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,         0.00]
-          },
-          sub: {
-            corriente:  [9822883.98,  -10197794.07, 12531468.51, 1295509.12,  13452067.54],
-            capital:    [2634769.51,  -2264959.42,  119630828.84,4138529.82,  124139168.75],
-            no_fin:     [12457653.49, -12462753.49, 132162297.35,5434038.94,  137591236.29],
-            financiero: [5100.00,     0.00,         0.00,        0.00,         5100.00],
-            total:      [12462753.49, -12462753.49, 132162297.35,5434038.94,  137596336.29]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [ 50347469.32, 368073271.63, 5718741.32,  415525.00, 38899313.61,  855466.24,   15608.43],
+          "Noviembre": [ 55419016.70, 365155550.95, 6172217.35,  535349.94, 45539818.09,  935061.14, 34484732.77],
+          "Diciembre": [137191970.61, 429512870.51, 6433531.19,  535615.86, 76763951.87, 1021075.16, 37436071.85]
         },
-        "Noviembre": {
-          caps: {
-            I:    [10839788.87,  -2068180.98,  255153.64,    5602078.77,   14628840.30],
-            II:   [3565602.03,   -6406439.94,  4348389.19,   1129928.26,   2637479.54],
-            III:  [306865.91,    -47736.37,    0.00,         3500.00,      262629.54],
-            IV:   [1669466.96,   -2201605.84,  7927925.68,   135560.00,    7531346.80],
-            VI:   [2100591.76,   -8130137.75,  115917945.48, 4352512.55,   114240912.04],
-            VII:  [569185.35,    0.00,         3712883.36,   0.00,         4282068.71],
-            VIII: [5100.00,      -202500.00,   0.00,         0.00,         -197400.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,         0.00]
-          },
-          sub: {
-            corriente:  [16381723.77, -10723963.13, 12531468.51, 6871067.03,  25060296.18],
-            capital:    [2669777.11,  -8130137.75,  119630828.84,4352512.55,  118522980.75],
-            no_fin:     [19051500.88, -18854100.88, 132162297.35,11223579.58, 143583276.93],
-            financiero: [5100.00,     -202500.00,   0.00,        0.00,         -197400.00],
-            total:      [19056600.88, -19056600.88, 132162297.35,11223579.58, 143385876.93]
-          }
+        agrup: { corriente:[424139482.27,426746785.00,573138372.31], capital:[39314838.61,46075168.03,77299567.73], financiero:[871074.67,35419793.91,38457147.01] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [379744487.08, 51082991.70,  946029.96,  8253194.75,  91390255.30, 5319926.42,  843715.20,  510876.44],
+          "Noviembre": [414791492.91, 57647891.41,  971341.06,  9722997.55,  98438978.22, 5320006.42,  936156.63,  560591.49],
+          "Diciembre": [483962936.76, 69268731.70, 1057425.22, 16747915.03, 117662430.52, 5320626.42,  894091.26, 2034084.94]
         },
-        "Diciembre": {
-          caps: {
-            I:    [16101555.84,  -2622464.37,  255153.64,    23832234.17,  37566479.28],
-            II:   [3921420.35,   -14804592.57, 4348389.19,   1713252.07,   -4821530.96],
-            III:  [308881.49,    -122892.85,   0.00,         3500.00,      189488.64],
-            IV:   [5938069.47,   -3062216.72,  7927925.68,   2102676.34,   12906454.77],
-            VI:   [3745457.82,   -9775003.81,  115917945.48, 4638817.46,   114527216.95],
-            VII:  [569185.35,    0.00,         3712883.36,   0.00,         4282068.71],
-            VIII: [5100.00,      -202500.00,   0.00,         0.00,         -197400.00],
-            IX:   [0.00,         0.00,         0.00,         1473493.45,   1473493.45]
-          },
-          sub: {
-            corriente:  [26269927.15, -20612166.51, 12531468.51, 27651662.58, 45840891.73],
-            capital:    [4314643.17,  -9775003.81,  119630828.84,4638817.46,  118809285.66],
-            no_fin:     [30584570.32, -30387170.32, 132162297.35,32290480.04, 164650177.39],
-            financiero: [5100.00,     -202500.00,   0.00,        1473493.45,  1276093.45],
-            total:      [30589670.32, -30589670.32, 132162297.35,33763973.49, 165926270.84]
-          }
-        }
+        agrup: { corriente:[440026703.49,483133722.93,571037008.71], capital:[96710181.72,103758984.64,122983056.94], financiero:[1354591.64,1496748.12,2928176.20] }
       }
     }
   },
-
   // ── 2024 ──────────────────────────────────────────────────
   2024: {
     "1T": {
-      meses: ["Enero","Febrero","Marzo"],
-      datos: {
-        "Enero": {
-          caps: {
-            I:    [29600.01,     0.00,         109983.25,    700972.34,   840555.60],
-            II:   [0.00,         -37916.73,    686587.40,    367908.02,   1016578.69],
-            III:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            IV:   [8316.72,      0.00,         5238565.35,   0.00,        5246882.07],
-            VI:   [0.00,         0.00,         13382542.87,  364686.19,   13747229.06],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [37916.73,    -37916.73,   6035136.70,  1068880.36, 7104017.06],
-            capital:     [0.00,        0.00,        13382542.87, 364686.19,  13747229.06],
-            no_fin:      [37916.73,    -37916.73,   19417679.57, 1433566.55, 20851246.12],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       0.00],
-            total:       [37916.73,    -37916.73,   19417679.57, 1433566.55, 20851246.12]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [2248166.98,  21155.39,    438761.56,  0.00,       -369289.14,  75396.35,  10000.00],
+          "Febrero": [5304729.93,  61945085.64, 2168934.00, 0.00,       -477058.88, 149312.59,  10000.00],
+          "Marzo":   [7913614.02,  93184068.62, 2905544.07, 101925.01,  2793770.11, 223628.25,  10000.00]
         },
-        "Febrero": {
-          caps: {
-            I:    [23515.00,     -81290.85,    131141.22,    951231.91,   1024597.28],
-            II:   [103108.61,    -162809.08,   19948361.02,  974094.49,   20862755.04],
-            III:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            IV:   [17600.00,     0.00,         6947996.56,   76590.00,    7042186.56],
-            VI:   [99876.32,     0.00,         106326495.57, 862614.72,   107288986.61],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [144223.61,   -244099.93,  27027498.78, 2001916.40, 28929538.86],
-            capital:     [99876.32,    0.00,        106326495.57,862614.72,  107288986.61],
-            no_fin:      [244099.93,   -244099.93,  133353994.35,2864531.12, 136218525.47],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       0.00],
-            total:       [244099.93,   -244099.93,  133353994.35,2864531.12, 136218525.47]
-          }
+        agrup: { corriente:[2708083.93,69418749.57,104003226.71], capital:[-369289.14,-477058.88,2895695.12], financiero:[85396.35,159312.59,233628.25] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [34514726.25, 119381.82,   18175.56,  15000.00,   0.00,        0.00,      100000.00,     0.00],
+          "Febrero": [69222680.98, 5883124.88,  27024.68,  706426.69,  2241241.66,  0.00,      200000.00, 57133.60],
+          "Marzo":   [106565519.69,10775234.47, 39540.52,  1878778.31, 10419823.03, 69170.94,  200000.00, 57133.60]
         },
-        "Marzo": {
-          caps: {
-            I:    [38797.50,     -204153.31,   216284.02,    1693119.94,  1744048.15],
-            II:   [296314.54,    -319382.53,   20664747.82,  1257391.81,  21899071.64],
-            III:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            IV:   [33510.35,     -66328.77,    6363495.98,   80936.55,    6411614.11],
-            VI:   [222017.62,    -121375.41,   119517033.40, 901008.11,   120518683.72],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [120600.00,    0.00,         0.00,         0.00,        120600.00]
-          },
-          sub: {
-            corriente:   [368622.40,   -589864.61,  27244527.86, 3031448.30, 30054733.95],
-            capital:     [222017.62,   -121375.41,  119517033.40,901008.11,  120518683.72],
-            no_fin:      [590640.02,   -711240.02,  146761561.26,3932456.41, 150573417.67],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       0.00],
-            total:       [590640.02,   -711240.02,  146761561.26,3932456.41, 150573417.67]
-          }
-        }
+        agrup: { corriente:[34667283.63,75839257.23,119259072.99], capital:[0.00,2241241.66,10488993.97], financiero:[100000.00,257133.60,257133.60] }
       }
     },
     "2T": {
-      meses: ["Abril","Mayo","Junio"],
-      datos: {
-        "Abril": {
-          caps: {
-            I:    [27147.50,     -322320.31,   289000.00,    1701000.96,  1694828.15],
-            II:   [401394.94,    -564660.92,   21020012.15,  1296740.53,  22153486.70],
-            III:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            IV:   [64227.35,     -89562.81,    6371596.02,   92296.55,    6438557.11],
-            VI:   [736741.95,    -253267.71,   165756998.36, 912098.65,   167152571.25],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [300.00,       0.00,         0.00,         0.00,        300.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [492769.80,   -976544.04,  27680608.17, 3090038.04, 30286871.97],
-            capital:     [736741.95,   -253267.71,  165756998.36,912098.65,  167152571.25],
-            no_fin:      [1229511.75,  -1229811.75, 193437606.53,4002136.69, 197439443.22],
-            financiero:  [300.00,      0.00,        0.00,        0.00,       300.00],
-            total:       [1229811.75,  -1229811.75, 193437606.53,4002136.69, 197439743.22]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [10849000.26, 125686999.86, 4034000.33, 108999.24,  4963999.67, 311042.93,  9419.13],
+          "Mayo":  [13991861.30, 156639500.05, 4447689.69, 145242.44, 11664531.99, 397119.19, -12001.56],
+          "Junio": [18921755.11, 187732272.94, 5161052.09, 146127.42, 21758385.27, 486212.78,  -2442.50]
         },
-        "Mayo": {
-          caps: {
-            I:    [64152.50,     -347535.30,   289131.10,    1712350.96,  1718099.26],
-            II:   [452260.71,    -814825.71,   21039733.05,  1403928.16,  22081096.21],
-            III:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            IV:   [100000.00,    -100000.00,   6371727.12,   100500.00,   6472227.12],
-            VI:   [1065187.56,   -539318.71,   165765998.36, 918826.57,   167210693.78],
-            VII:  [0.00,         0.00,         0.00,         13531.99,    13531.99],
-            VIII: [300.00,       0.00,         0.00,         0.00,        300.00],
-            IX:   [180000.00,    0.00,         0.00,         0.00,        180000.00]
-          },
-          sub: {
-            corriente:   [616413.21,   -1262360.95, 27700591.27, 3216779.12, 30276996.60],
-            capital:     [1065187.56,  -539318.71,  165765998.36,932358.56,  167224225.77],
-            no_fin:      [1681600.77,  -1801679.71, 193466589.63,4149137.68, 197497648.37],
-            financiero:  [180300.00,   0.00,        0.00,        0.00,       180300.00],
-            total:       [1861900.77,  -1801679.71, 193466589.63,4149137.68, 197677948.37]
-          }
+        agrup: { corriente:[140570000.45,175079051.04,211815080.14], capital:[5072998.91,11809774.43,21904512.69], financiero:[320462.06,385117.63,483770.28] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [141770027.72, 17871999.83, 108969.17, 2466999.36, 14709999.04, 264585.94, 400000.00,  67133.60],
+          "Mayo":  [177822303.15, 23646843.71, 214773.63, 2984086.77, 24038115.35, 565247.50, 489957.53,  67133.60],
+          "Junio": [233903128.27, 28722598.77, 217497.05, 4413228.95, 33552723.03, 565247.50, 487769.54,  67133.60]
         },
-        "Junio": {
-          caps: {
-            I:    [72582.86,     -366580.30,   289131.10,    1770061.65,  1765195.31],
-            II:   [468163.08,    -954531.01,   21039733.05,  1567990.91,  22121356.03],
-            III:  [207.95,       0.00,         0.00,         0.00,        207.95],
-            IV:   [60653.00,     -86820.72,    6371727.12,   62407.84,    6407967.24],
-            VI:   [3102129.52,   -2295897.35,  165765998.36, 1043363.66,  167615594.19],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [300.00,       0.00,         0.00,         0.00,        300.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [601399.89,   -1407932.06, 27700460.17, 3489489.11, 30383417.11],
-            capital:     [3102129.52,  -2295897.35, 165765998.36,1043363.66, 167615594.19],
-            no_fin:      [3703529.41,  -3703829.41, 193466458.53,4532852.77, 197999011.30],
-            financiero:  [300.00,      0.00,        0.00,        0.00,       300.00],
-            total:       [3703829.41,  -3703829.41, 193466458.53,4532852.77, 197999311.30]
-          }
-        }
+        agrup: { corriente:[162217996.08,204668007.26,267256453.04], capital:[14974584.98,24603362.85,34117970.53], financiero:[467133.60,557091.13,554903.14] }
       }
     },
     "3T": {
-      meses: ["Julio","Agosto","Septiembre"],
-      datos: {
-        "Julio": {
-          caps: {
-            I:    [118891.85,    -586496.88,   289131.10,    1792586.65,  1614112.72],
-            II:   [906615.38,    -1490346.31,  21039733.05,  1642450.68,  22098452.80],
-            III:  [1857.95,      -500.00,      0.00,         0.00,        1357.95],
-            IV:   [189911.82,    -236660.53,   6371727.12,   151436.56,   6476414.97],
-            VI:   [3423138.23,   -2328711.21,  165765998.36, 1057474.83,  167917900.21],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [2300.00,      0.00,         0.00,         0.00,        2300.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1217276.70,  -2314003.72, 27700460.17, 3586473.88, 30190207.03],
-            capital:     [3423138.23,  -2328711.21, 165765998.36,1057474.83, 167917900.21],
-            no_fin:      [4640414.93,  -4642714.93, 193466458.53,4643948.71, 198108107.24],
-            financiero:  [2300.00,     0.00,        0.00,        0.00,       2300.00],
-            total:       [4642714.93,  -4642714.93, 193466458.53,4643948.71, 198110407.24]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [21899955.63, 219742401.39, 5884538.21, 146168.96, 28033824.64, 567671.45, -2442.50],
+          "Agosto":     [22183000.75, 252166694.66, 5898627.85, 146896.29, 28193386.29, 643333.70, -2442.50],
+          "Septiembre": [39582927.02, 284092949.59, 6351755.26, 164622.57, 34806740.65, 721483.50,  5219.72]
         },
-        "Agosto": {
-          caps: {
-            I:    [119216.85,    -586821.88,   289131.10,    1792586.65,  1614112.72],
-            II:   [832584.29,    -1319873.51,  21039733.05,  1650132.97,  22202576.80],
-            III:  [1857.95,      -500.00,      0.00,         0.00,        1357.95],
-            IV:   [179421.50,    -240652.72,   6371727.12,   143337.60,   6453833.50],
-            VI:   [3597365.14,   -2585379.83,  165765998.36, 1056674.83,  167834658.50],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [2300.00,      0.00,         0.00,         0.00,        2300.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1133070.61,  -2147355.92, 27700460.17, 3586856.17, 30273031.03],
-            capital:     [3597365.14,  -2585379.83, 165765998.36,1056674.83, 167834658.50],
-            no_fin:      [4730435.75,  -4732735.75, 193466458.53,4643531.00, 198107689.53],
-            financiero:  [2300.00,     0.00,        0.00,        0.00,       2300.00],
-            total:       [4732735.75,  -4732735.75, 193466458.53,4643531.00, 198109989.53]
-          }
+        agrup: { corriente:[247526895.23,280248323.26,330027631.87], capital:[28179993.60,28340282.58,34971363.22], financiero:[565228.95,640891.20,726703.22] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [269782532.14, 34059087.58, 394291.76, 4635855.80, 49648125.96, 608403.01, 585078.28,  885042.65],
+          "Agosto":     [305882738.56, 38755030.85, 399514.54, 4737579.80, 56768465.93, 608403.01, 744383.52,  885042.65],
+          "Septiembre": [350690105.92, 46315002.06, 431932.07, 6036532.57, 74239611.93, 868850.21, 746783.52, 1271632.31]
         },
-        "Septiembre": {
-          caps: {
-            I:    [140423.59,    -734284.61,   289131.10,    1805729.92,  1501000.00],
-            II:   [895548.98,    -1750659.02,  21039733.05,  1737376.99,  21922000.00],
-            III:  [1857.95,      -850.00,      0.00,         0.00,        1007.95],
-            IV:   [198495.89,    -318791.48,   6371727.12,   149436.52,   6400868.05],
-            VI:   [4785883.44,   -3219923.79,  165765998.36, 1064641.54,  168396599.55],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [2300.00,      -2300.00,     0.00,         0.00,        0.00],
-            IX:   [0.00,         0.00,         0.00,         2300.00,     2300.00]
-          },
-          sub: {
-            corriente:   [1236325.47,  -2804585.12, 27700460.17, 3693543.46, 29825743.98],
-            capital:     [4785883.44,  -3219923.79, 165765998.36,1064641.54, 168396599.55],
-            no_fin:      [6022208.91,  -6024508.91, 193466458.53,4758184.00, 198222343.53],
-            financiero:  [2300.00,     -2300.00,    0.00,        2300.00,    2300.00],
-            total:       [6024508.91,  -6026808.91, 193466458.53,4760485.00, 198224643.53]
-          }
-        }
+        agrup: { corriente:[308871767.28,349774863.75,403473572.62], capital:[50256528.97,57376868.94,75108462.14], financiero:[1470120.93,1629426.17,2018415.83] }
       }
     },
     "4T": {
-      meses: ["Octubre","Noviembre","Diciembre"],
-      datos: {
-        "Octubre": {
-          caps: {
-            I:    [169378.70,    -868342.70,    289131.10,    1806399.70,    1396566.80],
-            II:   [1397506.35,   -2332733.02,   21039733.05,  1756454.51,    21860960.89],
-            III:  [3405.14,      -1800.00,      0.00,         0.00,          1605.14],
-            IV:   [198494.95,    -434211.51,    6371596.02,   151436.55,     6287316.01],
-            VI:   [5190233.51,   -4355530.16,   165765998.36, 1076705.63,    167677407.34],
-            VII:  [1031298.74,   0.00,          0.00,         0.00,          1031298.74],
-            VIII: [2300.00,      0.00,          0.00,         0.00,          2300.00],
-            IX:   [0.00,         0.00,          0.00,         0.00,          0.00]
-          },
-          sub: {
-            corriente:  [1768785.14,  -3637087.23,  27700460.17,  3714290.76,    29546448.84],
-            capital:    [6221532.25,  -4355530.16,  165765998.36, 1076705.63,    168708706.08],
-            no_fin:     [7990317.39,  -7992617.39,  193466458.53, 4790996.39,    198255154.92],
-            financiero: [2300.00,     0.00,         0.00,         0.00,          2300.00],
-            total:      [7992617.39,  -7992617.39,  193466458.53, 4790996.39,    198257454.92]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [47452986.91, 321662978.96, 7479455.70, 253979.97, 40043082.92, 804568.41,  -15140.35],
+          "Noviembre": [56522798.52, 353608041.78, 8058171.02, 317999.92, 45068681.62, 881415.63,   84524.05],
+          "Diciembre": [132138982.26,410639420.36, 8632925.54, 426738.39, 76259666.06, 963688.21, 4522129.05]
         },
-        "Noviembre": {
-          caps: {
-            I:    [213945.43,    -868217.55,    289131.10,    1915933.94,    1550792.92],
-            II:   [1634612.31,   -2663108.76,   21039733.05,  1980500.00,    21991736.60],
-            III:  [3405.14,      -1800.00,      0.00,         0.00,          1605.14],
-            IV:   [199094.95,    -436609.56,    6371596.02,   277901.55,     6411982.96],
-            VI:   [5298239.84,   -4413160.54,   165765998.36, 1619619.05,    168270696.71],
-            VII:  [1031298.74,   0.00,          0.00,         2272347.63,    3303646.37],
-            VIII: [2300.00,      0.00,          0.00,         0.00,          2300.00],
-            IX:   [0.00,         0.00,          0.00,         0.00,          0.00]
-          },
-          sub: {
-            corriente:  [2051057.83,  -3969735.87,  27700460.17,  4174335.49,    29956117.62],
-            capital:    [6329538.58,  -4413160.54,  165765998.36, 3891966.68,    171574343.08],
-            no_fin:     [8380596.41,  -8382896.41,  193466458.53, 8066302.17,    201530460.70],
-            financiero: [2300.00,     0.00,         0.00,         0.00,          2300.00],
-            total:      [8382896.41,  -8382896.41,  193466458.53, 8066302.17,    201532760.70]
-          }
+        agrup: { corriente:[376595421.57,418189011.32,551411328.16], capital:[40297062.89,45386681.54,76686404.45], financiero:[789428.06,965939.68,5485817.26] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [390818967.91, 52944313.88, 445028.39,  9804816.07, 89087270.96, 868850.21,  846711.91, 1271632.31],
+          "Noviembre": [414933236.71, 60521000.78, 510257.91, 11076959.80,101324813.19, 868850.21,  985049.43, 1381319.91],
+          "Diciembre": [483860634.98, 72304319.38, 742544.12, 15507473.23,129448046.66,4056912.45, 1132096.30, 3314745.10]
         },
-        "Diciembre": {
-          caps: {
-            I:    [33415225.38,  -3977854.72,   289131.10,    7591779.41,    37318281.17],
-            II:   [1799922.02,   -27885412.86,  21039733.05,  2278455.91,    -2767301.88],
-            III:  [3405.14,      -143240.11,    0.00,         0.00,          -139834.97],
-            IV:   [360174.60,    -5444994.89,   6371596.02,   4876055.59,    6162831.32],
-            VI:   [5518414.41,   -5091329.28,   165765998.36, 7837139.91,    174030223.40],
-            VII:  [1443390.31,   0.00,          0.00,         4332189.63,    5775579.94],
-            VIII: [2300.00,      0.00,          0.00,         0.00,          2300.00],
-            IX:   [0.00,         0.00,          0.00,         1913425.19,    1913425.19]
-          },
-          sub: {
-            corriente:  [35578727.14, -37451502.58, 27700460.17,  14746290.91,   40573975.64],
-            capital:    [6961804.72,  -5091329.28,  165765998.36, 12169329.54,   179805803.34],
-            no_fin:     [42540531.86, -42542831.86, 193466458.53, 26915620.45,   220379778.98],
-            financiero: [2300.00,     0.00,         0.00,         1913425.19,    1915725.19],
-            total:      [42542831.86, -42542831.86, 193466458.53, 28829045.64,   222295504.17]
-          }
-        }
+        agrup: { corriente:[454013126.25,487041455.20,572414971.71], capital:[89956121.17,102193663.40,133504959.11], financiero:[2118344.22,2366369.34,4446841.40] }
       }
     }
-  },
 
+  },
   // ── 2023 ──────────────────────────────────────────────────
   2023: {
     "1T": {
-      meses: ["Enero","Febrero","Marzo"],
-      datos: {
-        "Enero": {
-          caps: {
-            I:    [13498.00,     -28900.00,    3741.43,      521359.08,   509698.51],
-            II:   [30396.19,     -43894.19,    0.00,         608159.61,   594661.61],
-            III:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            IV:   [28900.00,     0.00,         1022723.39,   1230.00,     1052853.39],
-            VI:   [0.00,         0.00,         50177649.44,  255464.36,   50433113.80],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [0.00,         0.00,         3737000.00,   0.00,        3737000.00]
-          },
-          sub: {
-            corriente:   [72794.19,    -72794.19,   4763464.82,  1130748.69, 5894213.51],
-            capital:     [0.00,        0.00,        50177649.44, 255464.36,  50433113.80],
-            no_fin:      [72794.19,    -72794.19,   54941114.26, 1386213.05, 56327327.31],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       0.00],
-            total:       [72794.19,    -72794.19,   54941114.26, 1386213.05, 56327327.31]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [1792000.00,  29473573.00, 510420.87,     0.00, 1124206.38,      0.00, 77000.00],
+          "Febrero": [4933548.81,  59343663.67, 1971393.04,    0.00,  189017.26, 163000.00,     0.00],
+          "Marzo":   [9080343.10,  89572076.82, 2230058.96,    0.00, 1675426.84, 254000.00,     0.00]
         },
-        "Febrero": {
-          caps: {
-            I:    [23015.00,     -29030.00,    181290.43,    745919.82,   921195.25],
-            II:   [42396.13,     -399731.13,   13386379.60,  863657.79,   13892702.39],
-            III:  [1000.00,      0.00,         0.00,         1000.00,     2000.00],
-            IV:   [92338.29,     -70938.29,    5195999.00,   53324.06,    5270723.06],
-            VI:   [666717.69,    -358717.69,   171380757.12, 394978.59,   172083735.71],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.00,     0.00,         0.00,         0.00,        31950.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [158749.42,   -498699.42,  18763670.03, 1663901.67, 20087621.70],
-            capital:     [666717.69,   -358717.69,  171380757.12,394978.59,  172083735.71],
-            no_fin:      [825467.11,   -857417.11,  190144427.15,2058880.26, 192171357.41],
-            financiero:  [31950.00,    0.00,        0.00,        0.00,       31950.00],
-            total:       [857417.11,   -857417.11,  190144427.15,2058880.26, 192203307.41]
-          }
+        agrup: { corriente:[31775994.54,66248506.63,100882478.88], capital:[1124206.38,189017.26,1675426.84], financiero:[77000.00,163000.00,254000.00] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [34337716.03, 416385.60,   49213.52,  167902.99,    28119.73,       0.00, 100000.00,     0.00],
+          "Febrero": [67861893.37, 7899107.41,  86674.06,  759528.76,  2424266.42, 2686798.85, 200000.00, 48240.81],
+          "Marzo":   [102520725.22,16885203.78, 125509.20, 1175101.74,  9135998.46, 6956162.89, 199785.48, 68240.92]
         },
-        "Marzo": {
-          caps: {
-            I:    [33581.30,     -40830.00,    216006.43,    1356474.60,  1565232.33],
-            II:   [210987.67,    -631238.83,   13921912.74,  1553264.87,  15054926.45],
-            III:  [950.00,       0.00,         0.00,         600.00,      1550.00],
-            IV:   [123608.26,    -70138.29,    5298211.50,   124600.85,   5476282.32],
-            VI:   [699647.69,    -358717.69,   219693375.29, 690632.76,   220724938.05],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     -0.11,        0.00,         0.00,        31949.89],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [369127.23,   -742007.12,  19436130.67, 3034940.32, 22098191.10],
-            capital:     [699647.69,   -358717.69,  219693375.29,690632.76,  220724938.05],
-            no_fin:      [1068774.92,  -1100724.81, 239129505.96,3725573.08, 242823129.15],
-            financiero:  [31950.00,    -0.11,       0.00,        0.00,       31949.89],
-            total:       [1100724.92,  -1100724.92, 239129505.96,3725573.08, 242855079.04]
-          }
-        }
+        agrup: { corriente:[34971218.14,76607203.60,120706539.94], capital:[28119.73,5111065.27,16092161.35], financiero:[100000.00,248240.81,268026.40] }
       }
     },
     "2T": {
-      meses: ["Abril","Mayo","Junio"],
-      datos: {
-        "Abril": {
-          caps: {
-            I:    [13498.00,     -28900.00,    3741.43,      521359.08,   509698.51],
-            II:   [30396.19,     -43894.19,    0.00,         608159.61,   594661.61],
-            III:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            IV:   [28900.00,     0.00,         1022723.39,   1230.00,     1052853.39],
-            VI:   [0.00,         0.00,         50177649.44,  255464.36,   50433113.80],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [0.00,         0.00,         3737000.00,   0.00,        3737000.00]
-          },
-          sub: {
-            corriente:   [72794.19,    -72794.19,   4763464.82,  1130748.69, 5894213.51],
-            capital:     [0.00,        0.00,        50177649.44, 255464.36,  50433113.80],
-            no_fin:      [72794.19,    -72794.19,   54941114.26, 1386213.05, 56327327.31],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       0.00],
-            total:       [72794.19,    -72794.19,   54941114.26, 1386213.05, 56327327.31]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [10997263.98, 127314524.12, 2906519.58,  22112.83,  5478975.46, 336000.00,     0.00],
+          "Mayo":  [13446246.78, 157478511.30, 3376251.14, 419226.14, 11752800.26, 422359.80, 10000.00],
+          "Junio": [16145073.23, 188739000.85, 3735446.98, 501709.93, 14547541.78, 510143.36, 34587.39]
         },
-        "Mayo": {
-          caps: {
-            I:    [148788.35,    -55586.02,    226695.90,    1498444.42,  1818342.65],
-            II:   [788609.22,    -1615200.23,  13922003.73,  2192834.04,  15288246.76],
-            III:  [2620.00,      -557.10,      0.00,         500.00,      2562.90],
-            IV:   [202347.23,    -167493.08,   5298211.50,   165700.85,   5498766.50],
-            VI:   [1725531.13,   -1061009.52,  219693375.29, 836307.76,   221194204.66],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     -0.11,        0.00,         0.00,        31950.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1142364.80,  -1838836.41, 19446911.13, 3857479.31, 22607918.83],
-            capital:     [1725531.13,  -1061009.52, 219693375.29,836307.76,  221194204.66],
-            no_fin:      [2867895.93,  -2899845.93, 239140286.42,4693787.07, 243802123.49],
-            financiero:  [31950.11,    -0.11,       0.00,        0.00,       31950.00],
-            total:       [2899846.04,  -2899846.04, 239140286.42,4693787.07, 243834073.49]
-          }
+        agrup: { corriente:[141218307.68,174301009.22,208619521.06], capital:[5501088.29,12172026.40,15049251.71], financiero:[336000.00,432359.80,544730.75] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [136938460.02, 21913860.94, 142127.43, 1663673.08, 19288693.62, 7357370.89, 387725.45, 1167260.88],
+          "Mayo":  [172545610.46, 28906658.16, 183352.40, 2041394.42, 34084113.48, 7357370.89, 387725.45, 1174210.88],
+          "Junio": [227151055.17, 34900292.54, 237236.78, 3600891.24, 37789647.04, 7414944.59, 487725.45, 1174210.88]
         },
-        "Junio": {
-          caps: {
-            I:    [191678.35,    -102027.29,   226695.90,    1566253.03,  1882599.99],
-            II:   [837974.33,    -1836552.29,  13922003.73,  2288139.52,  15211565.29],
-            III:  [2620.00,      -557.10,      0.00,         500.00,      2562.90],
-            IV:   [204433.05,    -167493.08,   5298211.50,   182700.85,   5517852.32],
-            VI:   [2282166.47,   -1444192.46,  219693375.29, 866546.77,   221397896.07],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     0.00,         0.00,         0.00,        31950.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1236705.73,  -2106629.74, 19446911.13, 4037593.40, 22614580.52],
-            capital:     [2282166.47,  -1444192.46, 219693375.29,866546.77,  221397896.07],
-            no_fin:      [3518872.20,  -3550822.20, 239140286.42,4904140.17, 244012476.59],
-            financiero:  [31950.11,    0.00,        0.00,        0.00,       31950.00],
-            total:       [3550822.31,  -3550822.20, 239140286.42,4904140.17, 244044426.59]
-          }
-        }
+        agrup: { corriente:[160658121.47,203677015.44,265889475.73], capital:[26646064.51,41441484.37,45204591.63], financiero:[1554986.33,1561936.33,1661936.33] }
       }
     },
     "3T": {
-      meses: ["Julio","Agosto","Septiembre"],
-      datos: {
-        "Julio": {
-          caps: {
-            I:    [213636.49,    -106227.29,   226695.90,    1570993.03,  1905098.13],
-            II:   [956201.72,    -2187175.58,  13922114.75,  2341003.04,  15032143.93],
-            III:  [2620.00,      -557.10,      0.00,         500.00,      2562.90],
-            IV:   [209517.68,    -167493.08,   5298211.50,   186200.85,   5526436.95],
-            VI:   [2664709.68,   -1617182.54,  219693375.29, 902545.75,   221643448.18],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [32000.00,     0.00,         0.00,         0.00,        31950.00]
-          },
-          sub: {
-            corriente:   [1381975.89,  -2461453.03, 19447022.15, 4098696.92, 22466241.93],
-            capital:     [2664709.68,  -1617182.54, 219693375.29,902545.75,  221643448.18],
-            no_fin:      [4046685.57,  -4078635.57, 239140397.44,5001242.67, 244109690.11],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       31950.00],
-            total:       [4046685.57,  -4078635.57, 239140397.44,5001242.67, 244141640.11]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [20613218.01, 219497513.23, 4694034.39, 584770.14, 22136079.53, 592773.05, 34587.39],
+          "Agosto":     [20482350.18, 248854176.90, 4702588.83, 582939.05, 22305469.51, 666057.87, 34587.39],
+          "Septiembre": [39306000.00, 278380235.82, 5421707.11, 582939.05, 34886096.79, 748560.50, 45200.00]
         },
-        "Agosto": {
-          caps: {
-            I:    [215658.86,    -106227.29,   226695.90,    1574493.03,  1910620.50],
-            II:   [1129075.77,   -2353909.41,  13922003.73,  2373503.04,  15070673.13],
-            III:  [2620.00,      -557.10,      0.00,         500.00,      2562.90],
-            IV:   [209517.68,    -185196.08,   5298211.50,   186200.85,   5508733.95],
-            VI:   [2674247.09,   -1617182.54,  219693375.29, 902256.77,   221652696.61],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     -0.11,        0.00,         0.00,        31950.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1556872.31,  -2645886.86, 19446911.13, 4134696.92, 22492593.50],
-            capital:     [2674247.09,  -1617182.54, 219693375.29,902256.77,  221652696.61],
-            no_fin:      [4231119.40,  -4263069.40, 239140286.42,5036953.69, 244145290.11],
-            financiero:  [31950.11,    -0.11,       0.00,        0.00,       31950.00],
-            total:       [4263069.51,  -4263069.51, 239140286.42,5036953.69, 244177240.11]
-          }
+        agrup: { corriente:[244804665.63,274039115.91,323107942.93], capital:[22720849.67,22888408.56,35469035.84], financiero:[627360.44,700645.26,793760.50] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [256531982.52, 41192747.77, 248556.33, 4193950.86, 57011890.78, 7615644.59, 632328.34, 1174210.88],
+          "Agosto":     [297256435.93, 43520915.21, 248980.29, 5133615.89, 57954894.01, 7615661.09, 632328.34, 1174210.88],
+          "Septiembre": [333810802.31, 51244068.10, 300107.95, 5671296.25, 68082048.96, 8244223.49, 731523.58, 1556329.75]
         },
-        "Septiembre": {
-          caps: {
-            I:    [266863.20,    -127576.50,   226695.90,    1606631.57,  1972614.17],
-            II:   [1590889.82,   -3388666.31,  13922003.73,  2508519.36,  14632746.60],
-            III:  [10260.00,     -657.10,      0.00,         500.00,      10102.90],
-            IV:   [245358.30,    -223393.08,   5298211.50,   244482.85,   5564659.57],
-            VI:   [3658916.11,   -2064126.88,  219693375.29, 4768349.73,  226056514.25],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     0.00,         0.00,         0.00,        0.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [2113370.96,  -3740110.19, 19446911.13, 4360133.24, 22180305.14],
-            capital:     [3658916.11,  -2064126.88, 219693375.29,4768349.73, 226056514.25],
-            no_fin:      [5772287.07,  -5804237.07, 239140286.42,9128482.97, 248236819.39],
-            financiero:  [31950.11,    0.00,        0.00,        0.00,       0.00],
-            total:       [5804237.18,  -5804237.07, 239140286.42,9128482.97, 248268769.39]
-          }
-        }
+        agrup: { corriente:[302167237.48,346159947.32,391026274.61], capital:[64627051.87,65570055.10,76326272.45], financiero:[1806539.22,1806539.22,2287853.33] }
       }
     },
     "4T": {
-      meses: ["Octubre","Noviembre","Diciembre"],
-      datos: {
-        "Octubre": {
-          caps: {
-            I:    [294910.70,    -266172.85,   227000.00,    1642287.83,  1898025.68],
-            II:   [1790085.86,   -3825997.73,  13922003.73,  2842170.63,  14728262.49],
-            III:  [11780.04,     -657.10,      0.00,         325500.00,   336622.94],
-            IV:   [371622.76,    -309301.75,   5298211.50,   291642.86,   5652175.37],
-            VI:   [4662344.80,   -2760564.94,  219693375.29, 10966151.77, 232561306.92],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     -0.11,        0.00,         100000.00,   131950.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [2468399.36,  -4402129.22, 19447215.23, 5101600.93, 22615086.30],
-            capital:     [4662344.80,  -2760564.94, 219693375.29,10966151.77,232561306.92],
-            no_fin:      [7130744.16,  -7162694.16, 239140590.52,16067752.70,255176393.22],
-            financiero:  [31950.11,    -0.11,       0.00,        100000.00,  131950.00],
-            total:       [7162694.27,  -7162694.27, 239140590.52,16167752.70,255308343.22]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [46854818.81, 313435232.21, 6749512.89, 624727.03, 47238700.75, 831710.75,   44587.39],
+          "Noviembre": [54186914.95, 350878627.56, 7262190.54, 741865.90, 57289868.41, 909058.50,   54587.39],
+          "Diciembre": [128578817.79,404641390.78, 8377204.43, 866605.99, 79923309.92, 982378.39,  871039.71]
         },
-        "Noviembre": {
-          caps: {
-            I:    [295573.67,    -266172.85,   226695.90,    1681813.57,  1937910.29],
-            II:   [1854555.12,   -3966577.81,  13922003.73,  3202179.03,  15012160.07],
-            III:  [11780.04,     -657.10,      0.00,         325500.00,   336622.94],
-            IV:   [484071.61,    -346003.39,   5298211.50,   545935.95,   5982215.67],
-            VI:   [4754387.62,   -2852607.76,  219694375.29, 7306566.16,  228902721.31],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     -0.11,        0.00,         100000.00,   131950.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [2645979.44,  -4579709.30, 19446911.13, 5755428.73, 23268610.00],
-            capital:     [4754387.62,  -2852607.76, 219694375.29,7306566.16, 228902721.31],
-            no_fin:      [7400367.06,  -7432317.06, 239141286.42,13061994.89,252171331.31],
-            financiero:  [31950.11,    -0.11,       0.00,        100000.00,  131950.00],
-            total:       [7432317.17,  -7432317.17, 239141286.42,13161994.89,252303281.31]
-          }
+        agrup: { corriente:[367039563.91,412327733.05,541597413.00], capital:[47863427.78,58031734.31,80789915.91], financiero:[876298.14,963645.89,1853418.10] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [365640601.53, 57233092.93, 316238.46,  6888720.95,  80399683.65, 8244223.49,  868208.21, 1561329.75],
+          "Noviembre": [397388896.33, 64858176.13, 574746.54, 10859500.77,  92778244.54,10562142.69, 1039125.92, 1670652.34],
+          "Diciembre": [464927940.83, 77589068.90, 618296.21, 15376346.53, 116905932.46,11465431.90, 1038649.04, 1670652.34]
         },
-        "Diciembre": {
-          caps: {
-            I:    [26580432.76, -1674050.72,  226695.90,    7385737.96,  32518815.90],
-            II:   [2176941.88,   -28565440.71, 20946947.60,  3478866.56,  -1962684.67],
-            III:  [14239.98,     -137116.16,   0.00,         325500.00,   202623.82],
-            IV:   [1647745.38,   -976382.41,   5298211.50,   7207664.29,  13177238.76],
-            VI:   [5327513.01,   -3425733.15,  212668431.42, 21171913.89, 235742125.17],
-            VII:  [0.00,         0.00,         0.00,         0.00,        0.00],
-            VIII: [31950.11,     -0.11,        0.00,         100000.00,   131950.00],
-            IX:   [0.00,         0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [30419359.20, -32353089.06, 26471855.00, 14397768.81,38935893.95],
-            capital:     [5327513.01,  -3425733.15, 212668431.42,21171913.89,235742125.17],
-            no_fin:      [35746872.21, -35778822.21, 239140286.42,35569682.70,274678019.12],
-            financiero:  [31950.11,    -0.11,       0.00,        100000.00,  131950.00],
-            total:       [35778822.32, -35778822.32, 239140286.42,35669682.70,274809969.12]
-          }
-        }
+        agrup: { corriente:[430078653.87,462821819.00,558511652.47], capital:[88643907.14,103340387.23,128371364.36], financiero:[2429537.96,2709778.26,2709301.38] }
       }
     }
   },
-
   // ── 2022 ──────────────────────────────────────────────────
   2022: {
     "1T": {
-      meses: ["Enero","Febrero","Marzo"],
-      datos: {
-        "Enero": {
-          caps: {
-            I:    [2977.96,      -26070.00,    13130.96,     585110.96,   575149.88],
-            II:   [0.00,         -13207.96,    21812795.21,  603732.25,   22403319.50],
-            III:  [200.00,       0.00,         0.00,         0.00,        200.00],
-            IV:   [38270.00,     -2170.00,     4058322.07,   8080.22,     4102502.29],
-            VI:   [0.00,         -2278.16,     153908020.35, 386803.35,   154292545.54],
-            VII:  [0.00,         0.00,         124710.74,    0.00,        124710.74],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        2278.16]
-          },
-          sub: {
-            corriente:   [41447.96,    -41447.96,   25884248.24, 1196923.43, 27081171.67],
-            capital:     [0.00,        -2278.16,    154032731.09,386803.35,  154417256.28],
-            no_fin:      [41447.96,    -43726.12,   179916979.33,1583726.78, 181498427.95],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       2278.16],
-            total:       [41447.96,    -43726.12,   179916979.33,1583726.78, 181500706.11]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [1607018.60,  29356663.67, 114346.10,      0.00,    -89388.49, 71000.00,     0.00],
+          "Febrero": [4936226.59,  59213788.86, 892300.59,      0.00,    48410.71, 140912.66,     7.15],
+          "Marzo":   [8423444.08,  89452934.14, 1947858.85, 59845.26,  3944698.41, 212492.56,     0.00]
         },
-        "Febrero": {
-          caps: {
-            I:    [10327.83,     -26070.00,    91676.57,     641948.65,   717883.05],
-            II:   [258897.61,    -320753.39,   22398835.52,  987003.96,   23323983.70],
-            III:  [6550.37,      0.00,         0.00,         200.00,      6750.37],
-            IV:   [71217.58,     -2170.00,     4263926.39,   11080.22,    4344054.19],
-            VI:   [67000.00,     -67278.16,    167863806.73, 545786.64,   168409315.21],
-            VII:  [0.00,         0.00,         488798.82,    0.00,        488798.82],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        2278.16]
-          },
-          sub: {
-            corriente:   [346993.39,   -348993.39,  26754438.48, 1640232.83, 28392671.31],
-            capital:     [67000.00,    -67278.16,   168352605.55,545786.64,  168898114.03],
-            no_fin:      [413993.39,   -416271.55,  195107044.03,2186019.47, 197290785.34],
-            financiero:  [2278.16,     0.00,        0.00,        0.00,       2278.16],
-            total:       [416271.55,   -416271.55,  195107044.03,2186019.47, 197293063.50]
-          }
+        agrup: { corriente:[31078028.37,65042316.04,99824237.07], capital:[-89388.49,48410.71,4004543.67], financiero:[71000.00,140919.81,212492.56] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Enero","Febrero","Marzo"],
+        datos: {
+          "Enero":   [30798620.50,  349676.24,  34048.56,       0.00, 1066430.67,  716712.94, 100000.00,  2278.16],
+          "Febrero": [62609674.60, 6543942.78,  40786.86, 2405303.99, 3622585.85, 1203454.05, 100000.00,  2278.16],
+          "Marzo":   [93683287.99,12415456.25,  53197.49, 3025404.88, 9669788.59, 1338249.95, 198006.82, 50518.97]
         },
-        "Marzo": {
-          caps: {
-            I:    [79187.10,     -26070.00,    91676.57,     1206205.22,  1350998.89],
-            II:   [434757.51,    -740807.85,   22436106.83,  1760404.57,  23455703.55],
-            III:  [7500.43,      0.00,         0.00,         200.00,      200.00],
-            IV:   [201692.27,    -76774.69,    4263926.39,   61320.85,    4248472.55],
-            VI:   [897214.67,    -778977.60,   169547325.25, 899966.56,   null],
-            VII:  [0.00,         0.00,         488798.82,    0.00,        null],
-            VIII: [0.00,         0.00,         0.00,         0.00,        null],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        null]
-          },
-          sub: {
-            corriente:   [723137.31,   -843652.54,  26791709.79, 3028130.64, 29055374.99],
-            capital:     [897214.67,   -778977.60,  170036124.07,899966.56,  null],
-            no_fin:      [1620351.98,  -1622630.14, 196827833.86,3928097.20, 29055374.99],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       0.00],
-            total:       [1620351.98,  -1622630.14, 196827833.86,3928097.20, 200755931.06]
-          }
-        }
+        agrup: { corriente:[31182345.30,71599708.23,109177346.61], capital:[1783143.61,4826039.90,11008038.54], financiero:[102278.16,102278.16,248525.79] }
       }
     },
     "2T": {
-      meses: ["Abril","Mayo","Junio"],
-      datos: {
-        "Abril": {
-          caps: {
-            I:    [88145.06,     -27111.00,    90676.57,     1280257.31,  1431967.94],
-            II:   [517302.03,    -837290.55,   22433106.83,  1921082.17,  24034200.48],
-            III:  [8022.43,      0.00,         0.00,         200.00,      8222.43],
-            IV:   [224575.61,    -116983.04,   4263926.39,   222820.85,   4594339.81],
-            VI:   [947604.46,    -806543.16,   211968279.10, 14677560.92, 226786901.32],
-            VII:  [0.00,         0.00,         488798.82,    0.00,        488798.82],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        2278.16]
-          },
-          sub: {
-            corriente:   [838045.13,   -981384.59,  26787709.79, 3424360.33, 30068730.66],
-            capital:     [947604.46,   -806543.16,  212457077.92,14677560.92,227275700.14],
-            no_fin:      [1785649.59,  -1787927.75, 239244787.71,18101921.25,257344430.80],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       2278.16],
-            total:       [1785649.59,  -1787927.75, 239244787.71,18101921.25,257346708.96]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [11440593.93, 119472736.99, 2292016.12, 143179.85, 19877265.58, 289675.40, 15007.15],
+          "Mayo":  [13851135.14, 149403238.23, 2524530.86, 143179.85, 26271154.91, 373344.23, 15000.00],
+          "Junio": [15580062.78, 180852605.06, 2818929.15, 148252.79, 27364957.02, 451651.52, 16957.15]
         },
-        "Mayo": {
-          caps: {
-            I:    [119009.34,    -27111.00,    91676.57,     1338480.20,  1522055.11],
-            II:   [622411.36,    -1082296.62,  22436106.83,  2155421.99,  24131643.56],
-            III:  [9526.68,      0.00,         0.00,         200.00,      9726.68],
-            IV:   [253420.65,    -158894.60,   4263926.39,   223165.81,   4581618.25],
-            VI:   [3879820.14,   -3697768.21,  211968279.10, 14769020.68, 226919351.71],
-            VII:  [79604.10,     0.00,         488798.82,    0.00,        568402.92],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        2278.16]
-          },
-          sub: {
-            corriente:   [1004368.03,  -1268302.22, 26791709.79, 3717268.00, 30245043.60],
-            capital:     [3959424.24,  -3697768.21, 212457077.92,14769020.68,227487754.63],
-            no_fin:      [4963792.27,  -4966070.43, 239248787.71,18486288.68,257732798.23],
-            financiero:  [2278.16,     0.00,        0.00,        0.00,       2278.16],
-            total:       [4966070.43,  -4966070.43, 239248787.71,18486288.68,257735076.39]
-          }
+        agrup: { corriente:[133205347.00,165778904.23,199251596.99], capital:[20020445.43,26414334.76,27513209.81], financiero:[304682.55,388344.23,468608.67] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Abril","Mayo","Junio"],
+        datos: {
+          "Abril": [125489270.96, 18113080.70,  97505.03, 3527025.78, 16386857.75, 1338249.95, 198006.82, 50518.97],
+          "Mayo":  [157571822.46, 24237246.79, 125661.38, 4687969.70, 27575639.60, 1348497.07, 399349.01, 50518.97],
+          "Junio": [208294207.93, 29794722.57, 147352.55, 5323642.37, 33496869.90, 1348497.07, 498599.93, 50518.97]
         },
-        "Junio": {
-          caps: {
-            I:    [121879.34,    -27111.00,    91676.57,     1398187.30,  1584632.21],
-            II:   [811235.84,    -1517046.65,  22436106.83,  2234959.49,  23965255.51],
-            III:  [12922.86,     0.00,         0.00,         200.00,      13122.86],
-            IV:   [269845.06,    -161644.08,   4263926.39,   228415.81,   4600543.18],
-            VI:   [4468526.44,   -4060490.07,  211968279.10, 14851070.68, 227227386.15],
-            VII:  [79604.10,     0.00,         488798.82,    0.00,        null],
-            VIII: [0.00,         0.00,         0.00,         0.00,        null],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [1215883.10,  -1705801.73, 26791709.79, 3861762.60, 30163553.76],
-            capital:     [4548130.54,  -4060490.07, 212457077.92,14851070.68,227795789.07],
-            no_fin:      [5764013.64,  -5766291.80, 239248787.71,18712833.28,257959342.83],
-            financiero:  [2278.16,     0.00,        0.00,        0.00,       0.00],
-            total:       [5766291.80,  -5766291.80, 239248787.71,18712833.28,257961620.99]
-          }
-        }
+        agrup: { corriente:[147226882.47,186622700.33,243559925.42], capital:[17725107.70,28924136.67,34845366.97], financiero:[248525.79,449867.98,549118.90] }
       }
     },
     "3T": {
-      meses: ["Julio","Agosto","Septiembre"],
-      datos: {
-        "Julio": {
-          caps: {
-            I:    [135848.97,    -51813.02,    91676.57,     1417487.30,  1593199.82],
-            II:   [1131407.34,   -2025398.68,  22436106.83,  2279133.91,  23821249.40],
-            III:  [14691.01,     0.00,         0.00,         200.00,      14891.01],
-            IV:   [377320.54,    -198847.18,   4263926.39,   228415.81,   4670815.56],
-            VI:   [4689990.69,   -4514631.57,  211968279.10, 14897687.82, 227041326.04],
-            VII:  [439153.74,    0.00,         488798.82,    0.00,        927952.56],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        2278.16]
-          },
-          sub: {
-            corriente:   [1659267.86,  -2276058.88, 26791709.79, 3925237.02, 30100155.79],
-            capital:     [5129144.43,  -4514631.57, 212457077.92,14897687.82,227969278.60],
-            no_fin:      [6788412.29,  -6790690.45, 239248787.71,18822924.84,258069434.39],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       2278.16],
-            total:       [6788412.29,  -6790690.45, 239248787.71,18822924.84,258071712.55]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [29569501.03, 211018593.33, 3202668.30, 158660.71, 28433912.03, 535693.83, 26447.15],
+          "Agosto":     [29749025.97, 240537624.48, 3212739.56, 158660.71, 29823493.26, 608650.06, 26447.15],
+          "Septiembre": [48785284.57, 271726918.71, 3536801.21, 220559.09, 43661904.47, 690829.72, 19362.37]
         },
-        "Agosto": {
-          caps: {
-            I:    [137348.97,    -51852.53,    91676.57,     1417487.30,  1594660.31],
-            II:   [1182407.34,   -2128498.68,  22436106.83,  2290824.83,  23780840.32],
-            III:  [14830.52,     0.00,         0.00,         360.33,      15190.85],
-            IV:   [377320.54,    -246847.18,   4263926.39,   228415.81,   4622815.56],
-            VI:   [4788490.69,   -4514631.57,  211968279.10, 14897987.82, 227140126.04],
-            VII:  [439153.74,    0.00,         488798.82,    0.00,        927952.56],
-            VIII: [0.00,         0.00,         0.00,         0.00,        0.00],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        2278.16]
-          },
-          sub: {
-            corriente:   [1711907.37,  -2427198.39, 26791709.79, 3937088.27, 30013507.04],
-            capital:     [5227644.43,  -4514631.57, 212457077.92,14897987.82,228068078.60],
-            no_fin:      [6939551.80,  -6941829.96, 239248787.71,18835076.09,258081585.64],
-            financiero:  [2278.16,     0.00,        0.00,        0.00,       2278.16],
-            total:       [6941829.96,  -6941829.96, 239248787.71,18835076.09,258083863.80]
-          }
+        agrup: { corriente:[243790762.66,273499390.01,324049004.49], capital:[28592572.74,29982153.97,43882463.56], financiero:[562140.98,635097.21,710192.09] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Julio","Agosto","Septiembre"],
+        datos: {
+          "Julio":      [273759628.24, 37108042.20, 805182.45, 5669508.29, 41968181.05, 1348497.07,  661615.02, 1146996.39],
+          "Agosto":     [273702321.24, 41220098.80, 823588.53, 5788637.67, 42723975.48, 1348497.07,  661615.02, 1146996.39],
+          "Septiembre": [309581866.76, 48123553.53, 842650.61, 6105694.47, 55007460.57, 2201305.15,  811447.32, 1146996.39]
         },
-        "Septiembre": {
-          caps: {
-            I:    [264252.64,    -77464.31,    91676.57,     1436598.25,  1715063.15],
-            II:   [1634428.33,   -3310702.54,  22436106.83,  2335263.14,  23095095.76],
-            III:  [96771.62,     0.00,         0.00,         360.33,      97131.95],
-            IV:   [474966.54,    -253178.53,   4263926.39,   229335.82,   4715050.22],
-            VI:   [5359563.17,   -4714851.82,  211968279.10, 15057990.41, 227670980.86],
-            VII:  [439153.74,    0.00,         488798.82,    0.00,        null],
-            VIII: [84783.00,     0.00,         0.00,         0.00,        null],
-            IX:   [2278.16,      0.00,         0.00,         0.00,        0.00]
-          },
-          sub: {
-            corriente:   [2470419.13,  -3641345.38, 26791709.79, 4001557.54, 29622341.08],
-            capital:     [5798716.91,  -4714851.82, 212457077.92,15057990.41,228598933.42],
-            no_fin:      [8269136.04,  -8356197.20, 239248787.71,19059547.95,258221274.50],
-            financiero:  [87061.16,    0.00,        0.00,        0.00,       0.00],
-            total:       [8356197.20,  -8356197.20, 239248787.71,19059547.95,258308335.66]
-          }
-        }
+        agrup: { corriente:[317342361.18,321534646.24,364653765.37], capital:[43316678.12,44072472.55,57208765.72], financiero:[1808611.41,1808611.41,1958443.71] }
       }
     },
     "4T": {
-      meses: ["Octubre","Noviembre","Diciembre"],
-      datos: {
-        "Octubre": {
-          caps: {
-            I:    [335246.98,    -139088.35,   91676.57,     1439963.05,  1727798.25],
-            II:   [1878230.20,   -4426266.82,  22436106.83,  2369308.02,  22257378.23],
-            III:  [398381.83,    -23000.00,    0.00,         360.33,      375742.16],
-            IV:   [470715.66,    -317702.90,   4263926.39,   240460.82,   4657399.97],
-            VI:   [7402997.86,   -6138135.48,  211968279.10, 15108874.41, 228342015.89],
-            VII:  [471559.86,    0.00,         488798.82,    1953354.00,  2913712.68],
-            VIII: [84783.00,     0.00,         0.00,         0.00,        84783.00],
-            IX:   [2278.16,      0.00,         0.00,         6990.00,     9268.16]
-          },
-          sub: {
-            corriente:   [3082574.67,  -4906058.07, 26791709.79, 4050092.22, 29018318.61],
-            capital:     [7874557.72,  -6138135.48, 212457077.92,17062228.41,231255728.57],
-            no_fin:      [10957132.39, -11044193.55,239248787.71,21112320.63,260274047.18],
-            financiero:  [0.00,        0.00,        0.00,        0.00,       94051.16],
-            total:       [10957132.39, -11044193.55,239248787.71,21112320.63,260368098.34]
-          }
+      ingresos: {
+        capitulos: ["III","IV","V","VI","VII","VIII","IX"],
+        nombres:   ["Cap. III","Cap. IV","Cap. V","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [56876142.60,  303408516.98, 3872210.89, 271917.56, 48449711.87,  780139.89,    19355.22],
+          "Noviembre": [66140601.59,  336572040.19, 4281942.61, 362250.63, 55140289.16,  864312.88,    24355.22],
+          "Diciembre": [138985218.72, 381793905.02, 4431608.90, 624544.42, 96231686.60,  947769.14, 3107802.02]
         },
-        "Noviembre": {
-          caps: {
-            I:    [282090.45,    -200816.11,   91676.57,     1449564.50,  1622515.41],
-            II:   [2137233.77,   -4552837.95,  22436106.83,  2543167.50,  22563670.15],
-            III:  [398381.83,    -23000.00,    0.00,         360.33,      375742.16],
-            IV:   [532315.66,    -396851.05,   4263926.39,   393323.82,   4792714.82],
-            VI:   [7733078.41,   -6535163.36,  211968279.10, 15171848.77, 228338042.92],
-            VII:  [471559.86,    0.00,         488798.82,    1953354.00,  2913712.68],
-            VIII: [149230.33,    0.00,         0.00,         0.00,        149230.33],
-            IX:   [4778.16,      0.00,         0.00,         6990.00,     11768.16]
-          },
-          sub: {
-            corriente:   [3350021.71,  -5173505.11, 26791709.79, 4386416.15, 29354642.54],
-            capital:     [8204638.27,  -6535163.36, 212457077.92,17125202.77,231251755.60],
-            no_fin:      [11554659.98, -11708668.47,239248787.71,21511618.92,260606398.14],
-            financiero:  [154008.49,   0.00,        0.00,        6990.00,    160998.49],
-            total:       [11708668.47, -11708668.47,239248787.71,21518608.92,260767396.63]
-          }
+        agrup: { corriente:[364156870.47,406994584.39,525210732.64], capital:[48721629.43,55502539.79,96856231.02], financiero:[799444.50,888668.10,4055571.16] }
+      },
+      gastos: {
+        capitulos: ["I","II","III","IV","VI","VII","VIII","IX"],
+        nombres:   ["Cap. I","Cap. II","Cap. III","Cap. IV","Cap. VI","Cap. VII","Cap. VIII","Cap. IX"],
+        meses: ["Octubre","Noviembre","Diciembre"],
+        datos: {
+          "Octubre":   [341411963.10, 54154428.26,  987976.86,  6563613.45,  65816413.57, 2201305.15, 1020092.37, 1146996.39],
+          "Noviembre": [375000330.05, 61982359.79,  988732.67,  7555636.55,  74848602.68, 4354488.67, 1140446.56, 1319463.41],
+          "Diciembre": [433263073.59, 73179473.20, 1366933.01, 15323813.45, 100312809.66, 4354488.67, 1093814.30, 8961251.73]
         },
-        "Diciembre": {
-          caps: {
-            I:    [9901882.06,   -3129860.72,  91676.57,     8171407.83,  15035105.74],
-            II:   [2676469.83,   -11676121.48, 22436106.83,  2958437.69,  16394892.87],
-            III:  [401615.39,    -23000.00,    37098.79,     360.33,      416074.51],
-            IV:   [532315.66,    -507084.14,   4263926.39,   6281977.46,  10571135.37],
-            VI:   [8262135.43,   -7064220.38,  211968279.10, 39462809.13, 252629003.28],
-            VII:  [471559.86,    -116908.38,   488798.82,    8708471.17,  9551921.47],
-            VIII: [149230.33,    0.00,         0.00,         0.00,        149230.33],
-            IX:   [121686.54,    0.00,         7144680.16,   7500.00,     7273966.70]
-          },
-          sub: {
-            corriente:   [13512282.94, -15336066.34,26828808.58, 17412183.31,42417208.49],
-            capital:     [8733695.29,  -7181128.76, 212457077.92,48171280.30,262180924.75],
-            no_fin:      [22245978.23, -22517195.10,239285886.50,65583463.61,304598133.24],
-            financiero:  [270916.87,   0.00,        7144680.16,  7500.00,    7423197.03],
-            total:       [22516895.10, -22517195.10,246430566.66,65590963.61,312021330.27]
-          }
-        }
+        agrup: { corriente:[403117981.67,445527059.06,523133293.25], capital:[68017718.72,79203091.35,104667298.33], financiero:[2230596.50,2459909.97,10055066.03] }
       }
     }
   }
 };
 
-function fmt(n) {
-  if (n === null || n === undefined) return '—';
-  const v = Number(n);
-  if (isNaN(v)) return '—';
-  return v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// ══════════════════════════════════════════════════════════════
+//  FORMATO NUMÉRICO
+// ══════════════════════════════════════════════════════════════
+function fmtES(n) {
+    if (n === null || n === undefined) return '—';
+    const v = Number(n);
+    if (isNaN(v)) return '—';
+    return v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-function tdNum(v) {
-  const n = Number(v);
-  const cls = ['num', n < 0 ? 'neg' : (n === 0 ? 'zero' : '')].filter(Boolean).join(' ');
-  return `<td class="${cls}">${fmt(v)}</td>`;
+function fmtEje(v) {
+    const abs = Math.abs(v);
+    if (abs >= 1e6) return (v / 1e6).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' M';
+    if (abs >= 1e3) return (v / 1e3).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' K';
+    return v.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 }
+
+// ══════════════════════════════════════════════════════════════
+//  SELECTORES
+// ══════════════════════════════════════════════════════════════
+let chart       = null;
+let currentView = 'bar';
 
 const selYear = document.getElementById('year-select');
-const selTri  = document.getElementById('tri-select');
-const main    = document.getElementById('main-content');
-const info    = document.getElementById('controls-info');
+const selTri  = document.getElementById('trimestre-select');
+const selTipo = document.getElementById('tipo-select');
+const toggles = document.querySelectorAll('.view-toggle');
 
-function triLabel() { return selTri.options[selTri.selectedIndex].text; }
+function getDS() {
+    const y = parseInt(selYear.value);
+    const t = selTri.value;
+    const p = selTipo.value;
+    return (DB[y] && DB[y][t] && DB[y][t][p]) ? DB[y][t][p] : null;
+}
+function titulo() {
+    const triTxt = selTri.options[selTri.selectedIndex].text;
+    const tipTxt = selTipo.value === 'ingresos'
+        ? 'Ingresos (derechos reconocidos)'
+        : 'Gastos (obligaciones reconocidas)';
+    return `${tipTxt} · ${triTxt} ${selYear.value}`;
+}
 
-function renderMes(mes, d) {
-  const capsOrder = ['I','II','III','IV','VI','VII','VIII','IX'];
-  const capRows = capsOrder.map(cap => {
-    const r = d.caps[cap];
-    return `<tr><td class="cap">${cap}</td><td class="desc">${CAPS[cap]}</td>${tdNum(r[0])}${tdNum(r[1])}${tdNum(r[2])}${tdNum(r[3])}${tdNum(r[4])}</tr>`;
-  }).join('');
-  const s = d.sub;
-  return `
-  <div class="mes-block">
-    <div class="mes-title">Modificaciones de Crédito a ${mes}</div>
-    <div class="tabla-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th rowspan="2">Ap. Pres.</th>
-            <th rowspan="2">Descripción</th>
-            <th colspan="2" class="num">Transferencias de crédito</th>
-            <th rowspan="2" class="num">Incorporaciones<br>de remanente</th>
-            <th rowspan="2" class="num">Créditos generados<br>por ingresos</th>
-            <th rowspan="2" class="num">Total<br>modificaciones</th>
-          </tr>
-          <tr class="subhead"><th class="num">Positivas</th><th class="num">Negativas</th></tr>
-        </thead>
-        <tbody>
-          ${capRows}
-          <tr class="subtotal"><td class="cap">—</td><td>TOTAL OPERACIONES CORRIENTES</td>${tdNum(s.corriente[0])}${tdNum(s.corriente[1])}${tdNum(s.corriente[2])}${tdNum(s.corriente[3])}${tdNum(s.corriente[4])}</tr>
-          <tr class="subtotal"><td class="cap">—</td><td>TOTAL OPERACIONES DE CAPITAL</td>${tdNum(s.capital[0])}${tdNum(s.capital[1])}${tdNum(s.capital[2])}${tdNum(s.capital[3])}${tdNum(s.capital[4])}</tr>
-          <tr class="subtotal"><td class="cap">—</td><td>TOTAL OPERACIONES NO FINANCIERAS</td>${tdNum(s.no_fin[0])}${tdNum(s.no_fin[1])}${tdNum(s.no_fin[2])}${tdNum(s.no_fin[3])}${tdNum(s.no_fin[4])}</tr>
-          <tr class="subtotal"><td class="cap">—</td><td>TOTAL OPERACIONES FINANCIERAS</td>${tdNum(s.financiero[0])}${tdNum(s.financiero[1])}${tdNum(s.financiero[2])}${tdNum(s.financiero[3])}${tdNum(s.financiero[4])}</tr>
-        </tbody>
-        <tfoot>
-          <tr class="total-row"><td colspan="2">TOTAL</td>${tdNum(s.total[0])}${tdNum(s.total[1])}${tdNum(s.total[2])}${tdNum(s.total[3])}${tdNum(s.total[4])}</tr>
-        </tfoot>
-      </table>
-    </div>
-  </div>`;
+// ══════════════════════════════════════════════════════════════
+//  TABLA
+// ══════════════════════════════════════════════════════════════
+function renderTable(ds) {
+    const triTxt = selTri.options[selTri.selectedIndex].text;
+    const tipTxt = selTipo.value === 'ingresos'
+        ? 'Ingresos — Derechos reconocidos'
+        : 'Gastos — Obligaciones reconocidas';
+    const labelOps = selTipo.value === 'ingresos'
+        ? ['Operaciones corrientes','Operaciones de capital','Operaciones financieras']
+        : ['Obligaciones corrientes','Obligaciones capital','Obligaciones financieras'];
+
+    document.getElementById('tableTitle').textContent = `${tipTxt} · ${triTxt} ${selYear.value}`;
+    document.getElementById('tableSubtitle1').textContent = selTipo.value === 'ingresos'
+        ? 'Derechos reconocidos por periodo — por capítulo'
+        : 'Obligaciones reconocidas por periodo — por capítulo';
+    document.getElementById('tableSubtitle2').textContent = selTipo.value === 'ingresos'
+        ? 'Derechos reconocidos por periodo — por tipo de operación'
+        : 'Obligaciones reconocidas por periodo — por tipo de operación';
+
+    document.getElementById('dataTableHead').innerHTML =
+        `<tr><th>Cap.</th><th>Descripción</th>${ds.meses.map(m => `<th class="num">${m}</th>`).join('')}</tr>`;
+
+    document.getElementById('dataTableBody').innerHTML =
+        ds.capitulos.map((cap, ci) =>
+            `<tr>
+              <td><strong>${cap}</strong></td>
+              <td>${ds.nombres[ci]}</td>
+              ${ds.meses.map(m => {
+                  const v = ds.datos[m][ci];
+                  return `<td class="num${v < 0 ? ' neg' : ''}">${fmtES(v)}</td>`;
+              }).join('')}
+            </tr>`
+        ).join('');
+
+    const totales1 = ds.meses.map(m => ds.capitulos.reduce((s, _, ci) => s + (ds.datos[m][ci] || 0), 0));
+    document.getElementById('dataTableFoot').innerHTML =
+        `<tr><td>TOTAL</td><td></td>${totales1.map(t => `<td class="num">${fmtES(t)}</td>`).join('')}</tr>`;
+
+    document.getElementById('dataTableOpsHead').innerHTML =
+        `<tr><th>Mes</th>${labelOps.map(l => `<th class="num">${l}</th>`).join('')}<th class="num">Total</th></tr>`;
+
+    document.getElementById('dataTableOpsBody').innerHTML =
+        ds.meses.map(m => {
+            const i   = ds.meses.indexOf(m);
+            const cor = ds.agrup.corriente[i];
+            const cap = ds.agrup.capital[i];
+            const fin = ds.agrup.financiero[i];
+            const tot = cor + cap + fin;
+            return `<tr>
+              <td><strong>${m}</strong></td>
+              <td class="num">${fmtES(cor)}</td>
+              <td class="num${cap < 0 ? ' neg' : ''}">${fmtES(cap)}</td>
+              <td class="num${fin < 0 ? ' neg' : ''}">${fmtES(fin)}</td>
+              <td class="num">${fmtES(tot)}</td>
+            </tr>`;
+        }).join('');
+
+    const li = ds.meses.length - 1;
+    const tC = ds.agrup.corriente[li], tK = ds.agrup.capital[li], tF = ds.agrup.financiero[li];
+    document.getElementById('dataTableOpsFoot').innerHTML =
+        `<tr>
+          <td>${ds.meses[li]}</td>
+          <td class="num">${fmtES(tC)}</td>
+          <td class="num${tK < 0 ? ' neg' : ''}">${fmtES(tK)}</td>
+          <td class="num${tF < 0 ? ' neg' : ''}">${fmtES(tF)}</td>
+          <td class="num">${fmtES(tC + tK + tF)}</td>
+        </tr>`;
 }
 
 function render() {
-  const y   = parseInt(selYear.value);
-  const tri = selTri.value;
-  const bloque = DB[y] && DB[y][tri];
-  info.textContent = bloque ? `${bloque.meses.length} meses · ${bloque.meses.join(', ')}` : '';
-  if (!bloque) {
-    main.innerHTML = `<div class="no-data">Los datos de modificaciones de crédito de <strong>${y} — ${triLabel()}</strong> aún no están publicados en el Portal de Transparencia.</div>`;
-    return;
-  }
-  main.innerHTML = `
-    <div class="section-header">
-      <h2>Modificaciones de crédito · ${triLabel()} ${y}</h2>
-      <p>Acumulado mensual · Capítulos I–IX · Expresado en euros</p>
-    </div>
-    ${bloque.meses.map(mes => renderMes(mes, bloque.datos[mes])).join('')}
-  `;
-}
-
-selYear.addEventListener('change', () => {
-  const y = parseInt(selYear.value);
-  const opt4T = selTri.querySelector('option[value="4T"]');
-  if (y === 2026) {
-    opt4T.textContent = '4.º Trimestre (pendiente)';
-  } else {
-    opt4T.textContent = '4.º Trimestre';
-  }
-  render();
-});
-selTri.addEventListener('change', render);
-
-function buildExportData() {
-  const y = parseInt(selYear.value);
-  const tri = selTri.value;
-  const bloque = DB[y] && DB[y][tri];
-  if (!bloque) return null;
-  const rows = [];
-  bloque.meses.forEach(mes => {
-    const d = bloque.datos[mes];
-    const capsOrder = ['I','II','III','IV','VI','VII','VIII','IX'];
-    rows.push([`MODIFICACIONES DE CRÉDITO A ${mes.toUpperCase()}`]);
-    rows.push([]);
-    rows.push(['Aplicación Presupuestaria','Descripción','Transferencias de crédito - Positivas','Transferencias de crédito - Negativas','Incorporaciones de remanente','Créditos generados por ingresos','Total modificaciones']);
-    capsOrder.forEach(cap => { const r = d.caps[cap]; rows.push([cap, CAPS[cap], r[0], r[1], r[2], r[3], r[4]]); });
-    const s = d.sub;
-    rows.push([]);
-    rows.push(['','TOTAL OPERACIONES CORRIENTES',   s.corriente[0],s.corriente[1],s.corriente[2],s.corriente[3],s.corriente[4]]);
-    rows.push(['','TOTAL OPERACIONES DE CAPITAL',   s.capital[0],  s.capital[1],  s.capital[2],  s.capital[3],  s.capital[4]]);
-    rows.push([]);
-    rows.push(['','TOTAL OPERACIONES NO FINANCIERAS',s.no_fin[0],  s.no_fin[1],  s.no_fin[2],  s.no_fin[3],  s.no_fin[4]]);
-    rows.push(['','TOTAL OPERACIONES FINANCIERAS',  s.financiero[0],s.financiero[1],s.financiero[2],s.financiero[3],s.financiero[4]]);
-    rows.push([]);
-    rows.push(['','TOTAL', s.total[0], s.total[1], s.total[2], s.total[3], s.total[4]]);
-    rows.push([]); rows.push([]);
-  });
-  return rows;
-}
-
-function exportToExcel() {
-  const y = parseInt(selYear.value);
-  const tri = selTri.value;
-  const data = buildExportData();
-  if (!data) { alert('No hay datos disponibles para exportar'); return; }
-  const metadata = [[`Universidad Complutense de Madrid — Modificaciones de Crédito ${tri} ${y}`],['Datos facilitados por la Vicegerencia Económica'],['Fuente: Portal de Transparencia UCM'],[]];
-  const allRows = [...metadata, ...data];
-  const ws = XLSX.utils.aoa_to_sheet(allRows);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, `${tri} ${y}`);
-  const range = XLSX.utils.decode_range(ws['!ref']);
-  for (let R = 4; R <= range.e.r; ++R) {
-    for (let C = 2; C <= 6; ++C) {
-      const addr = XLSX.utils.encode_cell({r:R, c:C});
-      if (ws[addr] && typeof ws[addr].v === 'number') ws[addr].z = '#,##0.00';
+    const ds = getDS();
+    if (!ds) {
+        document.getElementById('tableTitle').textContent = 'Datos no disponibles';
+        ['tableSubtitle1','tableSubtitle2'].forEach(id => document.getElementById(id).textContent = '');
+        ['dataTableHead','dataTableBody','dataTableFoot','dataTableOpsHead','dataTableOpsBody','dataTableOpsFoot']
+            .forEach(id => document.getElementById(id).innerHTML = '');
+        document.getElementById('dataTableBody').innerHTML =
+            `<tr><td colspan="10" style="text-align:center;padding:24px;color:#6c757d;font-style:italic;">
+              Los datos de ${selYear.value} — ${selTri.options[selTri.selectedIndex].text} aún no están publicados.
+            </td></tr>`;
+        if (chart) { chart.destroy(); chart = null; }
+        return;
     }
-  }
-  ws['!merges'] = [{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:0},e:{r:1,c:6}},{s:{r:2,c:0},e:{r:2,c:6}}];
-  ws['!cols'] = [{wch:8},{wch:38},{wch:18},{wch:18},{wch:20},{wch:20},{wch:18}];
-  XLSX.writeFile(wb, `UCM_Modificaciones_Credito_${y}_${tri}.xlsx`);
+    renderTable(ds);
+    if (chart) { chart.destroy(); chart = null; }
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    chart = new Chart(ctx, (currentView === 'line' ? cfgLine : cfgBar)(ds));
 }
 
-function exportToCSV() {
-  const y = parseInt(selYear.value);
-  const tri = selTri.value;
-  const data = buildExportData();
-  if (!data) { alert('No hay datos disponibles para exportar'); return; }
-  const metadata = [['sep=;'],[`Universidad Complutense de Madrid — Modificaciones de Crédito ${tri} ${y}`],['Datos facilitados por la Vicegerencia Económica'],['Fuente: Portal de Transparencia UCM'],['']];
-  const formatted = data.map(row => row.map(cell => { if (typeof cell === 'number') return cell.toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2}); return cell; }));
-  const allRows = [...metadata, ...formatted];
-  const csv = allRows.map(row => row.map(cell => { const str = String(cell || ''); if (str.includes(',') || str.includes(';') || str.includes('\n') || str.includes('"')) return `"${str.replace(/"/g,'""')}"`; return str; }).join(';')).join('\r\n');
-  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8;'});
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `UCM_Modificaciones_Credito_${y}_${tri}.csv`;
-  link.click();
+function cfgBar(ds) {
+    return {
+        type: 'bar',
+        data: {
+            labels: ds.nombres,
+            datasets: ds.meses.map((mes, mi) => ({
+                label: mes,
+                data: ds.capitulos.map((_, ci) => ds.datos[mes][ci]),
+                backgroundColor: UCM.sec[mi % UCM.sec.length] + 'CC',
+                borderColor:     UCM.sec[mi % UCM.sec.length],
+                borderWidth: 1.5, borderRadius: 3
+            }))
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { font: { size: 12, weight: '600' }, padding: 14 } },
+                title:  { display: true, text: titulo(), font: { size: 15, weight: 'bold' }, padding: { bottom: 16 } },
+                tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmtES(c.parsed.y)} €` } }
+            },
+            scales: {
+                x: { ticks: { font: { size: 11 } } },
+                y: { beginAtZero: true, ticks: { callback: v => fmtEje(v), font: { size: 11 } } }
+            }
+        }
+    };
 }
 
-document.getElementById('btn-excel').addEventListener('click', exportToExcel);
-document.getElementById('btn-csv').addEventListener('click', exportToCSV);
+function cfgLine(ds) {
+    return {
+        type: 'line',
+        data: {
+            labels: ds.meses,
+            datasets: ds.capitulos.map((cap, ci) => ({
+                label: ds.nombres[ci],
+                data:  ds.meses.map(mes => ds.datos[mes][ci]),
+                borderColor:     UCM.sec[ci % UCM.sec.length],
+                backgroundColor: UCM.sec[ci % UCM.sec.length] + '22',
+                borderWidth: 2.5, pointRadius: 5,
+                pointBackgroundColor: UCM.sec[ci % UCM.sec.length],
+                tension: 0.35, fill: false
+            }))
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { font: { size: 12 }, padding: 12 } },
+                title:  { display: true, text: 'Evolución mensual — ' + titulo(), font: { size: 14, weight: 'bold' }, padding: { bottom: 16 } },
+                tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmtES(c.parsed.y)} €` } }
+            },
+            scales: {
+                x: { ticks: { font: { size: 12 } } },
+                y: { beginAtZero: true, ticks: { callback: v => fmtEje(v), font: { size: 11 } } }
+            }
+        }
+    };
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DESCARGAS
+// ══════════════════════════════════════════════════════════════
+function descargar(contenido, nombre, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([contenido], { type: mime }));
+    a.download = nombre;
+    a.click();
+}
+
+function csvTrimestre() {
+    const ds = getDS(); if (!ds) return;
+    const cabecera = ['Capítulo', 'Descripción', ...ds.meses].join(';');
+    const filas = ds.capitulos.map((cap, ci) =>
+        [`"${cap}"`, `"${ds.nombres[ci]}"`, ...ds.meses.map(m => `"${fmtES(ds.datos[m][ci])}"`)] .join(';')
+    );
+    const totales = ds.meses.map(m => fmtES(ds.capitulos.reduce((s, _, ci) => s + (ds.datos[m][ci] || 0), 0)));
+    descargar(
+        '\uFEFF' + [cabecera, ...filas, '', ['"TOTAL"', '""', ...totales.map(v => `"${v}"`)].join(';')].join('\r\n'),
+        `ejecucion-ucm-${selYear.value}-${selTri.value}-${selTipo.value}.csv`,
+        'text/csv;charset=utf-8'
+    );
+}
+
+function xlsxTrimestre() {
+    const ds = getDS(); if (!ds) return;
+    const year = selYear.value;
+    const tri  = selTri.options[selTri.selectedIndex].text;
+    const tipo = selTipo.value === 'ingresos' ? 'Ingresos — Derechos reconocidos' : 'Gastos — Obligaciones reconocidas';
+    const th = 'background:#9d2235;color:white;padding:8px 10px;font-family:Arial,sans-serif;font-size:10pt;font-weight:bold;border:1px solid #7a1a28;white-space:nowrap';
+    const td = 'padding:6px 10px;border:1px solid #dee2e6;font-family:Arial,sans-serif;font-size:10pt';
+    const tn = td + ';text-align:right';
+    const tt = td + ';font-weight:bold;background:#fdf4f6';
+    const ttn= tt + ';text-align:right';
+    const filas = ds.capitulos.map((cap, ci) =>
+        `<tr><td style="${td}">${cap}</td><td style="${td}">${ds.nombres[ci]}</td>
+        ${ds.meses.map(m => { const v = ds.datos[m][ci]; return `<td style="${tn}${v < 0 ? ';color:#9d2235' : ''}">${fmtES(v)}</td>`; }).join('')}</tr>`
+    ).join('');
+    const totRow = `<tr><td style="${tt}">TOTAL</td><td style="${tt}"></td>
+        ${ds.meses.map(m => { const t = ds.capitulos.reduce((s, _, ci) => s + (ds.datos[m][ci] || 0), 0); return `<td style="${ttn}">${fmtES(t)}</td>`; }).join('')}</tr>`;
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="UTF-8"></head><body>
+        <h2 style="font-family:Arial;color:#9d2235;font-size:14pt">${tipo} · ${tri} ${year}</h2>
+        <table border="0" cellspacing="0" cellpadding="0">
+        <thead><tr><th style="${th}">Cap.</th><th style="${th}">Descripción</th>${ds.meses.map(m => `<th style="${th}">${m}</th>`).join('')}</tr></thead>
+        <tbody>${filas}${totRow}</tbody></table></body></html>`;
+    descargar('\uFEFF' + html, `ejecucion-ucm-${year}-${selTri.value}-${selTipo.value}.xlsx`, 'application/vnd.ms-excel;charset=utf-8');
+}
+
+function csvTodos() {
+    const year = parseInt(selYear.value);
+    const tipo = selTipo.value;
+    const anio = DB[year]; if (!anio) return;
+    const filas = [['Trimestre','Mes','Capítulo','Descripción','Importe (€)'].join(';')];
+    Object.keys(anio).forEach(tri => {
+        const ds = anio[tri][tipo]; if (!ds) return;
+        ds.meses.forEach(mes => {
+            ds.capitulos.forEach((cap, ci) => {
+                filas.push([`"${tri}"`,`"${mes}"`,`"${cap}"`,`"${ds.nombres[ci]}"`,`"${fmtES(ds.datos[mes][ci])}"`].join(';'));
+            });
+        });
+    });
+    descargar('\uFEFF' + filas.join('\r\n'), `ejecucion-ucm-${year}-todos-trimestres-${tipo}.csv`, 'text/csv;charset=utf-8');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  EVENTOS
+// ══════════════════════════════════════════════════════════════
+selYear.addEventListener('change', render);
+selTri.addEventListener('change',  render);
+selTipo.addEventListener('change', render);
+toggles.forEach(btn => {
+    btn.addEventListener('click', () => {
+        toggles.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = btn.dataset.view;
+        render();
+    });
+});
+document.getElementById('btnCSV').addEventListener('click',      csvTrimestre);
+document.getElementById('btnXLSX').addEventListener('click',     xlsxTrimestre);
+document.getElementById('btnCSVTodos').addEventListener('click', csvTodos);
 
 render();
 </script>
